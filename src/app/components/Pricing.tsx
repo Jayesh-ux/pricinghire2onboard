@@ -27,15 +27,16 @@ function getStoredUser(): { name: string; email: string; hasActiveLicense: boole
   }
 }
 
-// ── Static plan definitions ──────────────────────────────────────────────────
+// ── Plan definitions (fetched from LMS) ─────────────────────────────────────
 interface StaticPlan {
   id: string;
   name: string;
   tagline: string;
-  pricePerUserPerDay: number | null; // null = enterprise custom
+  pricePerUserPerDay: number | null;
   minUsers: number;
   popular: boolean;
   isEnterprise: boolean;
+  isFree: boolean;
   features: string[];
   accentColor: string;
   badgeBg: string;
@@ -47,120 +48,54 @@ interface StaticPlan {
   checkColor: string;
 }
 
-const STATIC_PLANS: StaticPlan[] = [
-  {
-    id: "standard",
-    name: "Standard",
-    tagline: "Ideal for small hiring teams getting started",
-    pricePerUserPerDay: 9,
-    minUsers: 50,
-    popular: false,
-    isEnterprise: false,
-    features: [
-      "Dashboard with KPI cards & date filters",
-      "Candidate profiles with stage timeline",
-      "Job postings list, search & edit",
-      "Basic recruitment pipeline (Kanban)",
-      "Email notifications",
-      "Onboarding checklist per candidate",
-      "Role-based access control",
-      "Up to 50 active job postings",
-      "Standard support (email)",
-    ],
-    accentColor: "#475569",
-    badgeBg: "#0D2244",
-    badgeText: "#fff",
-    ctaBg: "#F1F5F9",
-    ctaText: "#475569",
-    cardBorder: "1.5px solid #E2EEF9",
-    cardShadow: "0 4px 16px rgba(13,34,68,0.06)",
+const PLAN_ORDER: Record<string, number> = {
+  basic: 1,
+  starter: 2,
+  professional: 3,
+  business: 4,
+  enterprise: 5,
+};
+
+const PLAN_UI_META: Record<string, Omit<StaticPlan, "id"|"name"|"tagline"|"pricePerUserPerDay"|"minUsers"|"popular"|"isEnterprise"|"isFree"|"features">> = {
+  basic: {
+    accentColor: "#64748B", badgeBg: "#F1F5F9", badgeText: "#475569",
+    ctaBg: "#F1F5F9", ctaText: "#475569",
+    cardBorder: "1.5px solid #E2EEF9", cardShadow: "0 4px 16px rgba(13,34,68,0.06)",
     checkColor: "text-slate-400",
   },
-  {
-    id: "professional",
-    name: "Professional",
-    tagline: "For growing teams that need deeper pipeline control",
-    pricePerUserPerDay: 29,
-    minUsers: 10,
-    popular: true,
-    isEnterprise: false,
-    features: [
-      "Everything in Standard",
-      "Advanced pipeline with 8+ stages",
-      "Candidate detail tabs: interactions, feedback, emails, documents",
-      "Offer letter generation",
-      "Recruiter report with Excel export",
-      "Employee referrals with priority display",
-      "Source badges (LinkedIn, referral, walk-in)",
-      "Feedback edit/delete with recruiter ownership enforcement",
-      "Priority support (email + chat)",
-    ],
-    accentColor: "#00B4D8",
-    badgeBg: "linear-gradient(135deg,#00B4D8,#0096B7)",
-    badgeText: "#fff",
-    ctaBg: "linear-gradient(135deg,#00B4D8,#0096B7)",
-    ctaText: "#fff",
-    cardBorder: "2px solid #00B4D8",
-    cardShadow: "0 8px 40px rgba(0,180,216,0.15)",
+  starter: {
+    accentColor: "#475569", badgeBg: "#0D2244", badgeText: "#fff",
+    ctaBg: "#F1F5F9", ctaText: "#475569",
+    cardBorder: "1.5px solid #E2EEF9", cardShadow: "0 4px 16px rgba(13,34,68,0.06)",
+    checkColor: "text-slate-400",
+  },
+  professional: {
+    accentColor: "#00B4D8", badgeBg: "linear-gradient(135deg,#00B4D8,#0096B7)", badgeText: "#fff",
+    ctaBg: "linear-gradient(135deg,#00B4D8,#0096B7)", ctaText: "#fff",
+    cardBorder: "2px solid #00B4D8", cardShadow: "0 8px 40px rgba(0,180,216,0.15)",
     checkColor: "text-cyan-500",
   },
-  {
-    id: "business",
-    name: "Business",
-    tagline: "Comprehensive hiring ops for scaling organisations",
-    pricePerUserPerDay: 49,
-    minUsers: 5,
-    popular: false,
-    isEnterprise: false,
-    features: [
-      "Everything in Professional",
-      "Full admin settings & permissions toggles",
-      "User management (HR / Tech Interviewer / Manager / Admin)",
-      "ERP user import",
-      "Background verification stage",
-      "Salary visibility controls per role",
-      "Walk-in candidate quick-add",
-      "Custom interview round labels",
-      "Dedicated account manager",
-    ],
-    accentColor: "#2563EB",
-    badgeBg: "linear-gradient(135deg,#1E40AF,#2563EB)",
-    badgeText: "#fff",
-    ctaBg: "linear-gradient(135deg,#1E40AF,#2563EB)",
-    ctaText: "#fff",
-    cardBorder: "1.5px solid #BFDBFE",
-    cardShadow: "0 8px 32px rgba(37,99,235,0.10)",
+  business: {
+    accentColor: "#2563EB", badgeBg: "linear-gradient(135deg,#1E40AF,#2563EB)", badgeText: "#fff",
+    ctaBg: "linear-gradient(135deg,#1E40AF,#2563EB)", ctaText: "#fff",
+    cardBorder: "1.5px solid #BFDBFE", cardShadow: "0 8px 32px rgba(37,99,235,0.10)",
     checkColor: "text-blue-500",
   },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    tagline: "Starting from ₹5/user/day · 100+ users",
-    pricePerUserPerDay: null,
-    minUsers: 100,
-    popular: false,
-    isEnterprise: true,
-    features: [
-      "Everything in Business",
-      "Unlimited job postings & users",
-      "Custom workflow stages",
-      "SSO / LDAP integration",
-      "Advanced analytics & BI exports",
-      "White-label branding option",
-      "SLA-backed uptime guarantee",
-      "On-premise deployment available",
-      "24/7 dedicated enterprise support",
-    ],
-    accentColor: "#7C3AED",
-    badgeBg: "linear-gradient(135deg,#7C3AED,#9333EA)",
-    badgeText: "#fff",
-    ctaBg: "#F1F5F9",
-    ctaText: "#475569",
-    cardBorder: "1.5px solid #DDD6FE",
-    cardShadow: "0 4px 16px rgba(124,58,237,0.08)",
+  enterprise: {
+    accentColor: "#7C3AED", badgeBg: "linear-gradient(135deg,#7C3AED,#9333EA)", badgeText: "#fff",
+    ctaBg: "#F1F5F9", ctaText: "#475569",
+    cardBorder: "1.5px solid #DDD6FE", cardShadow: "0 4px 16px rgba(124,58,237,0.08)",
     checkColor: "text-violet-500",
   },
-];
+};
+
+const PLAN_TAGLINES: Record<string, string> = {
+  basic: "Try all features free for 7 days",
+  starter: "Ideal for small hiring teams getting started",
+  professional: "For growing teams that need deeper pipeline control",
+  business: "Comprehensive hiring ops for scaling organisations",
+  enterprise: "Starting from ₹5/user/day · 100+ users",
+};
 
 const MODULE_HIGHLIGHTS = [
   { icon: LayoutDashboard, label: "Dashboard",   desc: "KPIs, filters, quick actions"  },
@@ -174,6 +109,8 @@ const MODULE_HIGHLIGHTS = [
 export function Pricing() {
   // Track login state reactively — avoids the "shows login again after login" bug
   const [currentUser, setCurrentUser] = useState(getStoredUser);
+  const [plans, setPlans] = useState<StaticPlan[]>([]);
+  const [plansLoading, setPlansLoading] = useState(true);
 
   useEffect(() => {
     const sync = () => setCurrentUser(getStoredUser());
@@ -185,6 +122,58 @@ export function Pricing() {
       window.removeEventListener("userLoginStatusChanged", sync);
       window.removeEventListener("storage", sync);
     };
+  }, []);
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const res = await fetch(
+          "https://lisence-system.onrender.com/api/license/public/licenses-by-product/69b7e431a01880ebe871e5d0",
+          { headers: { "x-api-key": "my-secret-key-123" } }
+        );
+        const data = await res.json();
+        if (!data?.licenses) throw new Error("Invalid response");
+
+        const mapped: StaticPlan[] = data.licenses
+          .map((lic: any): StaticPlan => {
+            const key = (lic.licenseType?.name ?? "").toLowerCase();
+            const meta = PLAN_UI_META[key] ?? PLAN_UI_META["starter"];
+            const price = lic.licenseType?.price?.amount ?? 0;
+            const userLimitFeature = (lic.licenseType?.features ?? []).find(
+              (f: any) => f.featureSlug === "user-limit"
+            );
+            const minUsers = userLimitFeature?.value ?? 1;
+            const features = (lic.licenseType?.features ?? [])
+              .filter((f: any) => f.featureSlug !== "user-limit")
+              .map((f: any) => (typeof f === "object" ? f.uiLabel : f));
+
+            return {
+              id: lic._id,
+              name: lic.licenseType?.name ?? key,
+              tagline: PLAN_TAGLINES[key] ?? lic.licenseType?.description ?? "",
+              pricePerUserPerDay: key === "enterprise" ? null : price,
+              minUsers,
+              popular: key === "professional",
+              isEnterprise: key === "enterprise",
+              isFree: price === 0 && key !== "enterprise",
+              features,
+              ...meta,
+            };
+          })
+          .sort(
+            (a: StaticPlan, b: StaticPlan) =>
+              (PLAN_ORDER[a.name.toLowerCase()] ?? 99) -
+              (PLAN_ORDER[b.name.toLowerCase()] ?? 99)
+          );
+
+        setPlans(mapped);
+      } catch (err) {
+        console.error("Failed to load plans:", err);
+      } finally {
+        setPlansLoading(false);
+      }
+    };
+    fetchPlans();
   }, []);
 
   const navigate = useNavigate();
@@ -226,6 +215,7 @@ export function Pricing() {
 
   const getCtaLabel = (plan: StaticPlan) => {
     if (plan.isEnterprise) return "Contact Sales";
+    if (plan.isFree) return "Start Free Trial";
     return currentUser ? "Buy Now" : "Get Started";
   };
 
@@ -279,8 +269,13 @@ export function Pricing() {
         </div>
 
         {/* ── Plan cards ── */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch mb-12">
-          {STATIC_PLANS.map((plan) => (
+        {plansLoading ? (
+          <div className="flex justify-center items-center py-16">
+            <div className="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : null}
+        <div className={`grid md:grid-cols-2 lg:grid-cols-5 gap-5 items-stretch mb-12 ${plansLoading ? "hidden" : ""}`}>
+          {plans.map((plan) => (
             <div
               key={plan.id}
               className="relative bg-white rounded-2xl flex flex-col h-full transition-all duration-300 hover:-translate-y-1"
@@ -364,6 +359,8 @@ export function Pricing() {
                 >
                   {plan.isEnterprise ? (
                     <><Phone className="w-3.5 h-3.5" /> Contact Sales</>
+                  ) : plan.isFree ? (
+                    <>{getCtaLabel(plan)} <Zap className="w-3.5 h-3.5" /></>
                   ) : (
                     <>{getCtaLabel(plan)} <ArrowRight className="w-3.5 h-3.5" /></>
                   )}

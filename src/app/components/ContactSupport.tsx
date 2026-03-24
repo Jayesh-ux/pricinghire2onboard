@@ -86,7 +86,7 @@ export function ContactSupport() {
         inquiryType: mapInquiryType(formData.inquiryType),
         subject:     formData.subject,
         message:     formData.message,
-        source:      "OTHER",
+        source:      "HRMS",
       });
     } catch (apiErr: any) {
       apiOk = false;

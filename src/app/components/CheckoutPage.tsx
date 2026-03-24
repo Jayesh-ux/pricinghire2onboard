@@ -20,21 +20,9 @@ const cycles: BillingCycle[]                    = ["monthly", "quarterly", "half
 const cycleLabels: Record<BillingCycle, string> = { monthly: "Mo", quarterly: "Qtr", "half-yearly": "6M", yearly: "Yr" };
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const PRODUCT_ID       = "69589d3ba7306459dd47fd87"; // Recruitment Module
+const PRODUCT_ID       = "69b7e431a01880ebe871e5d0"; // HRMS
 const EXTERNAL_API_KEY = "my-secret-key-123";
 const LMS_BASE         = "https://lisence-system.onrender.com";
-
-// ── Per-user-per-day static plan config ───────────────────────────────────────
-const STATIC_PLAN_CONFIG: Record<string, {
-  planName: string;
-  pricePerUserPerDay: number;
-  minUsers: number;
-  discountConfig: { monthly: number; quarterly: number; "half-yearly": number; yearly: number };
-}> = {
-  standard:     { planName: "Standard",     pricePerUserPerDay: 9,  minUsers: 50, discountConfig: { monthly: 0, quarterly: 5, "half-yearly": 10, yearly: 20 } },
-  professional: { planName: "Professional", pricePerUserPerDay: 29, minUsers: 10, discountConfig: { monthly: 0, quarterly: 5, "half-yearly": 10, yearly: 20 } },
-  business:     { planName: "Business",     pricePerUserPerDay: 49, minUsers: 5,  discountConfig: { monthly: 0, quarterly: 5, "half-yearly": 10, yearly: 20 } },
-};
 
 // ── Sync hashed password to LMS after any activation / upgrade ────────────────
 async function syncPasswordToLms(email: string, hashedPassword: string) {
@@ -127,81 +115,61 @@ export function CheckoutPage() {
     checkExisting();
   }, [loggedInUser?.email]);
 
-  // ── Resolve target plan (new static path + legacy path) ───────────────────
+  // ── Resolve target plan from LMS by _id ──────────────────────────────────
   useEffect(() => {
-    // NEW PATH: static plan key e.g. "professional"
-    if (selectedPlanId) {
-      const cfg = STATIC_PLAN_CONFIG[selectedPlanId];
-      if (!cfg) {
-        toast.error("Unknown plan. Please go back and try again.");
-        setLoading(false);
-        return;
-      }
+    // selectedPlanId is now always the MongoDB _id from the Pricing page
+    const planLookupId = selectedPlanId || selectedPlan;
+    if (!planLookupId) { setLoading(false); return; }
 
-      const resolveStaticPlan = async () => {
-        try {
-          const res  = await fetch(
-            `${LMS_BASE}/api/license/public/licenses-by-product/${PRODUCT_ID}`,
-            { headers: { "x-api-key": EXTERNAL_API_KEY } }
-          );
-          const data = await res.json();
-          const lic  = data.licenses?.find(
-            (l: any) => l.licenseType.name.toLowerCase() === cfg.planName.toLowerCase()
-          );
-          const realLicenseId = lic?._id ?? "";
-          if (!realLicenseId) {
-            console.warn("Could not find licenseId for plan:", cfg.planName);
-          }
-          setNumUsers(cfg.minUsers);
-          setLmsPlan({
-            licenseId:          realLicenseId,
-            planName:           cfg.planName,
-            pricePerUser:       cfg.pricePerUserPerDay,
-            includedUsers:      cfg.minUsers,
-            pricePerUserPerDay: cfg.pricePerUserPerDay,
-            minUsers:           cfg.minUsers,
-            discountConfig:     cfg.discountConfig,
-          });
-        } catch (err) {
-          console.error("Failed to resolve licenseId:", err);
-          toast.error("Failed to load plan details. Please try again.");
-        } finally {
-          setLoading(false);
-        }
-      };
-      resolveStaticPlan();
-      return;
-    }
-
-    // OLD PATH: MongoDB licenseType _id
-    if (!selectedPlan) { setLoading(false); return; }
-    const fetchPlan = async () => {
+    const resolvePlan = async () => {
       try {
         const res  = await fetch(
           `${LMS_BASE}/api/license/public/licenses-by-product/${PRODUCT_ID}`,
           { headers: { "x-api-key": EXTERNAL_API_KEY } }
         );
         const data = await res.json();
-        const lic  = data.licenses?.find((l: any) => l.licenseType._id === selectedPlan);
-        if (!lic) return;
-        const lt   = lic.licenseType;
-        const minU = lt.maxUsers || 1;
-        setNumUsers(minU);
+        if (!data?.licenses) throw new Error("Invalid response");
+
+        // Match by license _id (what Pricing page now sends)
+        const lic = data.licenses.find((l: any) => l._id === planLookupId)
+          // fallback: match by licenseType _id (legacy path)
+          ?? data.licenses.find((l: any) => l.licenseType._id === planLookupId);
+
+        if (!lic) {
+          toast.error("Plan not found. Please go back and try again.");
+          setLoading(false);
+          return;
+        }
+
+        const lt      = lic.licenseType;
+        const price   = lt.price?.amount ?? 0;
+        const priceUnit = lt.price?.priceUnit ?? "per_user_per_day";
+        const isPerDay  = priceUnit === "per_user_per_day";
+
+        // Extract minUsers from features
+        const userFeature = (lt.features ?? []).find(
+          (f: any) => f.featureSlug === "user-limit"
+        );
+        const minUsers = userFeature?.value ?? 1;
+
+        setNumUsers(minUsers);
         setLmsPlan({
-          licenseId:      lic._id,
-          planName:       lt.name,
-          pricePerUser:   lt.price.amount,
-          includedUsers:  minU,
-          discountConfig: lt.discountConfig || { monthly: 0, quarterly: 5, "half-yearly": 10, yearly: 20 },
+          licenseId:          lic._id,
+          planName:           lt.name,
+          pricePerUser:       price,
+          includedUsers:      minUsers,
+          pricePerUserPerDay: isPerDay ? price : undefined,
+          minUsers,
+          discountConfig:     lt.discountConfig ?? { monthly: 0, quarterly: 5, "half-yearly": 10, yearly: 20 },
         });
       } catch (err) {
-        console.error("Failed to load plan", err);
-        toast.error("Failed to load plan details. Please go back and try again.");
+        console.error("Failed to resolve plan:", err);
+        toast.error("Failed to load plan details. Please try again.");
       } finally {
         setLoading(false);
       }
     };
-    fetchPlan();
+    resolvePlan();
   }, [selectedPlanId, selectedPlan]);
 
   // ── Price calculations ────────────────────────────────────────────────────
@@ -210,15 +178,18 @@ export function CheckoutPage() {
 
   const effectiveUsers = () => {
     if (!lmsPlan) return 0;
+    // Always use numUsers for per-day pricing (user can adjust above minUsers)
     return lmsPlan.pricePerUserPerDay !== undefined ? numUsers : lmsPlan.includedUsers;
   };
 
   const getSubtotal = () => {
     if (!lmsPlan) return 0;
+    // Per-user-per-day: price × days × users (HRMS pricing model)
     if (lmsPlan.pricePerUserPerDay !== undefined) {
-      return lmsPlan.pricePerUserPerDay * getDaysInCycle() * effectiveUsers();
+      return Math.round(lmsPlan.pricePerUserPerDay * getDaysInCycle() * effectiveUsers());
     }
-    return lmsPlan.pricePerUser * getMonthsInCycle() * lmsPlan.includedUsers;
+    // Per-user-per-month fallback
+    return Math.round(lmsPlan.pricePerUser * getMonthsInCycle() * lmsPlan.includedUsers);
   };
   const getSavingsPercent     = () => lmsPlan?.discountConfig?.[billingCycle] ?? 0;
   const getDiscount           = () => getSubtotal() * (getSavingsPercent() / 100);
