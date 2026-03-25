@@ -359,16 +359,16 @@ export function Home() {
 
             <section
               id="home"
-              className="relative min-h-screen flex items-center py-6 overflow-hidden"
-              style={{ background: "linear-gradient(160deg,#EBF5FF 0%,#F5FBFF 45%,#EEF8FC 100%)" }}
+              className="relative flex items-center py-12 overflow-hidden"
+              style={{ background: "linear-gradient(160deg,#EBF5FF 0%,#F5FBFF 45%,#EEF8FC 100%)", minHeight: "calc(100svh - 48px)" }}
             >
               {/* ── Background blobs ── */}
               <div className="absolute top-[-60px] left-[-80px] w-[480px] h-[480px] rounded-full opacity-30 pointer-events-none" style={{ background: "radial-gradient(circle,#B2EBF2,transparent 70%)" }} />
               <div className="absolute bottom-[-60px] right-[-60px] w-[400px] h-[400px] rounded-full opacity-25 pointer-events-none" style={{ background: "radial-gradient(circle,#B3E5FC,transparent 70%)" }} />
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[300px] rounded-full opacity-15 pointer-events-none" style={{ background: "radial-gradient(ellipse,#00B4D8,transparent 70%)" }} />
 
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 -mt-19">
-                <div className="grid lg:grid-cols-2 gap-12 xl:gap-16 items-center">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+                <div className="grid lg:grid-cols-2 gap-8 xl:gap-12 items-center">
 
                   {/* ── Left: copy ── */}
                   <div>
