@@ -181,7 +181,7 @@ export function ContactSupport() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4 leading-tight">
             Get In Touch with
             <br />
-            <span style={{ color: "#67E8F9" }}>Recruitment Module Support</span>
+            <span style={{ color: "#67E8F9" }}>Hire2Onboard Support</span>
           </h1>
           <p className="text-sm max-w-md mx-auto leading-relaxed" style={{ color: "rgba(255,255,255,0.70)" }}>
             Our support team is ready to help you with questions, technical issues, or sales inquiries — any time.
@@ -349,7 +349,7 @@ export function ContactSupport() {
             </div>
             <h3 className="text-xl font-extrabold text-white mb-2">Looking for Quick Answers?</h3>
             <p className="text-xs mb-6 max-w-xs mx-auto leading-relaxed" style={{ color: "rgba(255,255,255,0.65)" }}>
-              Visit our FAQ section for instant answers about Recruitment Module features, pricing, and setup.
+              Visit our FAQ section for instant answers about Hire2Onboard features, pricing, and setup.
             </p>
             <button
               onClick={() => navigate("/", { state: { scrollTo: "faq" } })}

@@ -306,10 +306,10 @@ export function Home() {
 
   const faqCategories = [
     { label: "Technical", questions: [
-      { q: "What are the system requirements for Recruitment Module?", a: "Recruitment Module is entirely browser-based — no installation required. It works on any modern browser (Chrome, Firefox, Edge, Safari) on Windows, macOS, or Linux. You only need a stable internet connection and nothing needs to be installed on your machine." },
+      { q: "What are the system requirements for Hire2Onboard?", a: "Hire2Onboard is entirely browser-based — no installation required. It works on any modern browser (Chrome, Firefox, Edge, Safari) on Windows, macOS, or Linux. You only need a stable internet connection and nothing needs to be installed on your machine." },
       { q: "How does the pipeline update work?", a: "Candidate stages, counts and dashboard KPIs refresh whenever a team member takes an action. Changes made by any recruiter or admin are reflected across all sessions." },
       { q: "Is candidate data encrypted and securely stored?", a: "All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We perform regular automated backups and never share your candidate data with third parties." },
-      { q: "Where is the platform hosted?", a: "Recruitment Module is a cloud-hosted solution currently in Early Access. We manage the infrastructure so your team can focus on hiring without worrying about servers or maintenance." },
+      { q: "Where is the platform hosted?", a: "Hire2Onboardis a cloud-hosted solution currently in Early Access. We manage the infrastructure so your team can focus on hiring without worrying about servers or maintenance." },
     ]},
     { label: "General", questions: [
       { q: "How many users can be added per plan?", a: "Starter supports up to 3 users, Professional up to 10, Business up to 30, and Enterprise has no user limit. Users can have different roles — HR, Recruiter, Interviewer or Admin — each with their own permission set." },
@@ -726,7 +726,7 @@ export function Home() {
                 <div className="text-center mb-10">
                   <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest"
                     style={{ background: "rgba(0,180,216,0.15)", border: "1px solid rgba(0,180,216,0.3)", color: "#67E8F9" }}>
-                    <Award className="w-3.5 h-3.5" /> Why Recruitment Module
+                    <Award className="w-3.5 h-3.5" /> Why Hire2Onboard
                   </div>
                   <h2 className="text-4xl lg:text-5xl font-extrabold text-white mb-3 tracking-tight">Built for Modern<br />Hiring Teams</h2>
                   <p className="text-lg max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.55)" }}>Purpose-built features to eliminate chaos and bring structure to every stage of recruitment.</p>
@@ -768,7 +768,7 @@ export function Home() {
                     <span style={{ color: "#00B4D8" }}>Questions</span>
                   </h2>
                   <p className="text-lg max-w-xl mx-auto" style={{ color: "#475569" }}>
-                    Find answers to common questions about Recruitment Module's features, pricing, and implementation.
+                    Find answers to common questions about Hire2Onboard's features, pricing, and implementation.
                   </p>
                 </div>
 

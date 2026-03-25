@@ -135,7 +135,7 @@ function UserDropdown({
           {/* Menu items */}
           <div className="p-2">
             <a
-              href="https://hire2onboard.com/"
+              href="https://hrms-1-633l.onrender.com"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setOpen(false)}
@@ -248,7 +248,7 @@ export function Navbar({
                 style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)" }}>
                 <span className="text-white text-sm font-bold">RM</span>
               </div>
-              <span className="text-xl font-bold" style={{ color: "#0D2244" }}>Recruitment Module</span>
+              <span className="text-xl font-bold" style={{ color: "#0D2244" }}>Hire2Onboard</span>
             </button>
 
             {/* Desktop Nav Links */}

@@ -41,7 +41,7 @@ const modalData: Record<Exclude<ModalKey, null>, ModalContent> = {
         body: (
           <>
             <p className="text-slate-400 mb-3 text-sm leading-relaxed">
-              Recruitment Module collects information necessary to operate the recruitment management platform and deliver services to your organisation:
+              Hire2Onboard collects information necessary to operate the recruitment management platform and deliver services to your organisation:
             </p>
             <ul className="space-y-2 text-slate-400 text-sm">
               {[
@@ -67,7 +67,7 @@ const modalData: Record<Exclude<ModalKey, null>, ModalContent> = {
         body: (
           <ul className="space-y-2 text-slate-400 text-sm">
             {[
-              "Providing and operating the Recruitment Module platform",
+              "Providing and operating the Hire2Onboard platform",
               "Enabling candidate pipeline tracking, interview scheduling and onboarding workflows",
               "Generating recruiter performance reports and hiring analytics",
               "Role-based access enforcement",
@@ -99,11 +99,11 @@ const modalData: Record<Exclude<ModalKey, null>, ModalContent> = {
   terms: {
     icon: <FileText className="w-5 h-5" />,
     title: "Terms of Service",
-    subtitle: "By using Recruitment Module, you agree to these terms",
+    subtitle: "By using Hire2Onboard, you agree to these terms",
     lastUpdated: "February 1, 2026",
     accentColor: "#7C3AED",
     sections: [
-      { heading: "1. Acceptance of Terms", body: <p className="text-slate-400 text-sm leading-relaxed">By accessing or using Recruitment Module, you agree to be bound by these Terms of Service. If using on behalf of an organisation, you confirm authority to bind that organisation.</p> },
+      { heading: "1. Acceptance of Terms", body: <p className="text-slate-400 text-sm leading-relaxed">By accessing or using Hire2Onboard, you agree to be bound by these Terms of Service. If using on behalf of an organisation, you confirm authority to bind that organisation.</p> },
       {
         heading: "2. Platform Usage",
         body: (
@@ -116,14 +116,14 @@ const modalData: Record<Exclude<ModalKey, null>, ModalContent> = {
       },
       { heading: "3. Account Responsibilities", body: <p className="text-slate-400 text-sm leading-relaxed">You are responsible for maintaining the confidentiality of your credentials. Notify us immediately of any unauthorised access.</p> },
       { heading: "4. Subscription & Billing", body: <p className="text-slate-400 text-sm leading-relaxed">Paid plans are billed per user per month as per the selected billing cycle. The Starter plan remains free. Cancellations take effect at end of the current billing period.</p> },
-      { heading: "5. Intellectual Property", body: <p className="text-slate-400 text-sm leading-relaxed">All platform code and UI are the intellectual property of Recruitment Module. Your organisation retains full ownership of its candidate data and content.</p> },
+      { heading: "5. Intellectual Property", body: <p className="text-slate-400 text-sm leading-relaxed">All platform code and UI are the intellectual property of Hire2Onboard. Your organisation retains full ownership of its candidate data and content.</p> },
       { heading: "6. Limitation of Liability", body: <p className="text-slate-400 text-sm leading-relaxed">Platform provided on an "as-is" basis. Our total liability shall not exceed the amount paid in the 3 months preceding any claim.</p> },
     ],
   },
   cookie: {
     icon: <Cookie className="w-5 h-5" />,
     title: "Cookie Policy",
-    subtitle: "How Recruitment Module uses cookies and local storage",
+    subtitle: "How Hire2Onboard uses cookies and local storage",
     lastUpdated: "February 1, 2026",
     accentColor: "#F59E0B",
     sections: [
@@ -230,7 +230,7 @@ export function Footer() {
                 >
                   <span className="text-white text-sm font-black">RM</span>
                 </div>
-                <span className="text-lg font-extrabold text-white">Recruitment Module</span>
+                <span className="text-lg font-extrabold text-white">Hire2Onboard</span>
               </div>
 
               <p className="text-sm leading-relaxed mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
@@ -331,7 +331,7 @@ export function Footer() {
         <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
           <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
-              © {new Date().getFullYear()} Recruitment Module. All rights reserved.
+              © {new Date().getFullYear()} Hire2Onboard. All rights reserved.
             </p>
             <p className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>
               Powered by{" "}

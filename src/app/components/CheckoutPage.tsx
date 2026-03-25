@@ -255,7 +255,7 @@ export function CheckoutPage() {
         amount:   order.amount,
         currency: order.currency,
         order_id: order.orderId,
-        name:     "Recruitment Module",
+        name:     "Hire2Onboard",
         description: `${lmsPlan.planName} Plan — ${getBillingText()}${isUpgrade ? " (Upgrade)" : ""}`,
         prefill:  { name: formData.companyName, email: loggedInUser.email, contact: formData.phone },
         theme:    { color: "#00B4D8" },
@@ -393,7 +393,7 @@ export function CheckoutPage() {
               RM
             </div>
             <span className="font-bold text-sm hidden sm:block" style={{ color: "#0D2244" }}>
-              Recruitment Module
+              Hire2Onboard
             </span>
             {isUpgrade && (
               <span

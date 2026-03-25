@@ -282,21 +282,21 @@ export function LoginModal({
         {/* Accessibility: hidden title + description for screen readers */}
         <VisuallyHidden.Root>
           <DialogTitle>{isSignUp ? "Create Your Account" : "Sign In"}</DialogTitle>
-          <DialogDescription>Access your Recruitment Module dashboard</DialogDescription>
+          <DialogDescription>Access your Hire2Onboard dashboard</DialogDescription>
         </VisuallyHidden.Root>
 
         {/* ── Header ── */}
         <div className="rm-modal-header">
           <div className="rm-modal-logo">
             <div className="rm-modal-logo-icon">RM</div>
-            <span className="rm-modal-logo-text">Recruitment Module</span>
+            <span className="rm-modal-logo-text">Hire2Onboard</span>
           </div>
           <h2 className="rm-modal-title">
             {isSignUp ? "Create Your Account" : "Welcome Back"}
           </h2>
           <p className="rm-modal-sub">
             {isSignUp
-              ? "Sign up to get started with Recruitment Module"
+              ? "Sign up to get started with Hire2Onboard"
               : "Sign in to access your recruitment dashboard"}
           </p>
         </div>

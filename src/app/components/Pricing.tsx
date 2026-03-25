@@ -129,7 +129,6 @@ export function Pricing() {
       try {
         const res = await fetch(
           "https://lisence-system.onrender.com/api/license/public/licenses-by-product/69b7e431a01880ebe871e5d0",
-          { headers: { "x-api-key": "my-secret-key-123" } }
         );
         const data = await res.json();
         if (!data?.licenses) throw new Error("Invalid response");

@@ -92,7 +92,7 @@ export function PaymentSuccess() {
 
             <div>
               <h1 className="text-3xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
-                Welcome to Recruitment Module!
+                Welcome to Hire2Onboard!
               </h1>
               <p style={{ color: "#475569" }}>Your free plan is now active</p>
             </div>
@@ -129,7 +129,7 @@ export function PaymentSuccess() {
               <button
                 className="w-full py-3 rounded-xl text-white font-bold text-sm transition-all hover:-translate-y-0.5 hover:opacity-90"
                 style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)", boxShadow: "0 4px 14px rgba(0,180,216,0.35)" }}
-                onClick={() => navigate("/tutorials")}
+                onClick={() => navigate("/tutorial")}
               >
                 Start Tutorial
                 <ArrowRight className="inline ml-2 h-4 w-4" />
@@ -269,7 +269,7 @@ export function PaymentSuccess() {
       </Card>
 
       <p className="mt-6 text-center text-sm" style={{ color: "#94A3B8" }}>
-        🎉 Welcome to Recruitment Module! Check your email for login credentials and next steps.
+        🎉 Welcome to Hire2Onboard! Check your email for login credentials and next steps.
       </p>
     </PageWrap>
   );
