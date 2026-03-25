@@ -306,10 +306,10 @@ export function Home() {
 
   const faqCategories = [
     { label: "Technical", questions: [
-      { q: "What are the system requirements for Hire2Onboard?", a: "Hire2Onboard is entirely browser-based — no installation required. It works on any modern browser (Chrome, Firefox, Edge, Safari) on Windows, macOS, or Linux. You only need a stable internet connection and nothing needs to be installed on your machine." },
+      { q: "What are the system requirements for Recruitment Module?", a: "Recruitment Module is entirely browser-based — no installation required. It works on any modern browser (Chrome, Firefox, Edge, Safari) on Windows, macOS, or Linux. You only need a stable internet connection and nothing needs to be installed on your machine." },
       { q: "How does the pipeline update work?", a: "Candidate stages, counts and dashboard KPIs refresh whenever a team member takes an action. Changes made by any recruiter or admin are reflected across all sessions." },
       { q: "Is candidate data encrypted and securely stored?", a: "All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We perform regular automated backups and never share your candidate data with third parties." },
-      { q: "Where is the platform hosted?", a: "Hire2Onboardis a cloud-hosted solution currently in Early Access. We manage the infrastructure so your team can focus on hiring without worrying about servers or maintenance." },
+      { q: "Where is the platform hosted?", a: "Recruitment Module is a cloud-hosted solution currently in Early Access. We manage the infrastructure so your team can focus on hiring without worrying about servers or maintenance." },
     ]},
     { label: "General", questions: [
       { q: "How many users can be added per plan?", a: "Starter supports up to 3 users, Professional up to 10, Business up to 30, and Enterprise has no user limit. Users can have different roles — HR, Recruiter, Interviewer or Admin — each with their own permission set." },
@@ -438,7 +438,7 @@ export function Home() {
                   </div>
 
                   {/* ── Right: Dashboard UI ── */}
-                  <div className="relative w-full mt-8 lg:mt-0">
+                  <div className="relative w-full mt-8 lg:mt-0 pt-6 pb-6 px-2">
 
                     {/* Glow behind card */}
                     <div className="absolute inset-0 rounded-3xl pointer-events-none"
@@ -547,7 +547,7 @@ export function Home() {
                     </div>
 
                     {/* Badge TL — hide on very small screens */}
-                    <div className="absolute -top-10 -left-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
+                    <div className="absolute -top-5 left-2 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
                       style={{ background: "#fff", border: "1px solid #E2EEF9", boxShadow: "0 8px 24px rgba(0,180,216,0.15)" }}>
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)" }}>
                         <Users className="w-3.5 h-3.5 text-white" />
@@ -559,7 +559,7 @@ export function Home() {
                     </div>
 
                     {/* Badge BR — hide on very small screens */}
-                    <div className="absolute -bottom-6 -right-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
+                    <div className="absolute -bottom-5 right-2 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
                       style={{ background: "#fff", border: "1px solid #E2EEF9", boxShadow: "0 8px 24px rgba(0,180,216,0.15)" }}>
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#00B4D8,#00C9A7)" }}>
                         <CheckCircle2 className="w-3.5 h-3.5 text-white" />
@@ -726,7 +726,7 @@ export function Home() {
                 <div className="text-center mb-10">
                   <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest"
                     style={{ background: "rgba(0,180,216,0.15)", border: "1px solid rgba(0,180,216,0.3)", color: "#67E8F9" }}>
-                    <Award className="w-3.5 h-3.5" /> Why Hire2Onboard
+                    <Award className="w-3.5 h-3.5" /> Why Recruitment Module
                   </div>
                   <h2 className="text-4xl lg:text-5xl font-extrabold text-white mb-3 tracking-tight">Built for Modern<br />Hiring Teams</h2>
                   <p className="text-lg max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.55)" }}>Purpose-built features to eliminate chaos and bring structure to every stage of recruitment.</p>
@@ -768,7 +768,7 @@ export function Home() {
                     <span style={{ color: "#00B4D8" }}>Questions</span>
                   </h2>
                   <p className="text-lg max-w-xl mx-auto" style={{ color: "#475569" }}>
-                    Find answers to common questions about Hire2Onboard's features, pricing, and implementation.
+                    Find answers to common questions about Recruitment Module's features, pricing, and implementation.
                   </p>
                 </div>
 
@@ -875,18 +875,18 @@ export function Home() {
             <section className="py-8 px-4" style={{ background: "#fff" }}>
               <div className="max-w-4xl mx-auto">
                 <div
-                  className="flex items-center justify-between gap-4 px-7 py-5 rounded-2xl"
+                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-5 rounded-2xl"
                   style={{
                     background: "linear-gradient(135deg, #0096B7 0%, #00B4D8 100%)",
                     boxShadow: "0 8px 32px rgba(0,180,216,0.25)",
                   }}
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-start sm:items-center gap-4">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ background: "rgba(255,255,255,0.18)" }}
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                       </svg>
                     </div>
@@ -899,7 +899,7 @@ export function Home() {
                   </div>
                   <button
                     onClick={() => navigate("/contact")}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm flex-shrink-0 transition-all duration-200"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm w-full sm:w-auto justify-center flex-shrink-0 transition-all duration-200"
                     style={{ background: "#fff", color: "#0096B7", boxShadow: "0 2px 8px rgba(0,0,0,0.10)" }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#F0FBFF"; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#fff"; }}
