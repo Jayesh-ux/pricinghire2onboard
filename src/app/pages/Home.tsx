@@ -547,7 +547,7 @@ export function Home() {
                     </div>
 
                     {/* Badge TL — hide on very small screens */}
-                    <div className="absolute -top-4 -left-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
+                    <div className="absolute -top-10 -left-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
                       style={{ background: "#fff", border: "1px solid #E2EEF9", boxShadow: "0 8px 24px rgba(0,180,216,0.15)" }}>
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)" }}>
                         <Users className="w-3.5 h-3.5 text-white" />
@@ -559,7 +559,7 @@ export function Home() {
                     </div>
 
                     {/* Badge BR — hide on very small screens */}
-                    <div className="absolute -bottom-4 -right-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
+                    <div className="absolute -bottom-6 -right-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl"
                       style={{ background: "#fff", border: "1px solid #E2EEF9", boxShadow: "0 8px 24px rgba(0,180,216,0.15)" }}>
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#00B4D8,#00C9A7)" }}>
                         <CheckCircle2 className="w-3.5 h-3.5 text-white" />

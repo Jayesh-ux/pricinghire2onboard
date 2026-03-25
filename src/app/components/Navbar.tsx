@@ -1,4 +1,5 @@
 import { Button } from "./ui/button";
+import logoImage from "./assets/Logo_1.png";
 
 const INTER_FONT_STYLE = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap'); * { font-family: 'Inter', sans-serif !important; }`;
 import { Menu, X, Phone, LogOut, ChevronDown, LayoutDashboard, Crown, BookOpen } from "lucide-react";
@@ -132,32 +133,34 @@ function UserDropdown({
             </div>
           </div>
 
-          {/* Menu items */}
-          <div className="p-2">
-            <a
-              href="https://hrms-1-633l.onrender.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left"
-              style={{ color: "#0096B7" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "rgba(0,180,216,0.08)"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "transparent"; }}
-            >
-              <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-              Dashboard
-            </a>
-            <button
-              onClick={() => { setOpen(false); onTutorial(); }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left"
-              style={{ color: "#0096B7" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(0,180,216,0.08)"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
-            >
-              <BookOpen className="w-4 h-4 flex-shrink-0" />
-              Watch Tutorials
-            </button>
-          </div>
+          {/* Menu items — only show if active license */}
+          {user.hasActiveLicense && (
+            <div className="p-2">
+              <a
+                href="https://hrms-1-633l.onrender.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left"
+                style={{ color: "#0096B7" }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "rgba(0,180,216,0.08)"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "transparent"; }}
+              >
+                <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
+                Dashboard
+              </a>
+              <button
+                onClick={() => { setOpen(false); onTutorial(); }}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left"
+                style={{ color: "#0096B7" }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(0,180,216,0.08)"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+              >
+                <BookOpen className="w-4 h-4 flex-shrink-0" />
+                Watch Tutorials
+              </button>
+            </div>
+          )}
 
           {/* Logout */}
           <div className="p-2 border-t" style={{ borderColor: "#E2EEF9" }}>
@@ -243,12 +246,8 @@ export function Navbar({
           <div className="flex justify-between items-center h-16">
 
             {/* Logo */}
-            <button onClick={() => scrollToSection("home")} className="flex items-center space-x-2.5 focus:outline-none">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center shadow-sm"
-                style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)" }}>
-                <span className="text-white text-sm font-bold">RM</span>
-              </div>
-              <span className="text-xl font-bold" style={{ color: "#0D2244" }}>Hire2Onboard</span>
+            <button onClick={() => scrollToSection("home")} className="flex items-center focus:outline-none">
+              <img src={logoImage} alt="Logo" className="h-16 w-auto rounded-xl" />
             </button>
 
             {/* Desktop Nav Links */}
@@ -282,7 +281,6 @@ export function Navbar({
               {user ? (
                 <>
                   <UserDropdown user={user} onLogout={handleLogout} onTutorial={() => navigate("/tutorial")} />
-                  
                 </>
               ) : (
                 <>
@@ -292,7 +290,6 @@ export function Navbar({
                     onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#0D2244"; }}>
                     Login
                   </Button>
-
                 </>
               )}
             </div>
@@ -351,20 +348,27 @@ export function Navbar({
                           <p className="text-xs truncate" style={{ color: "#94A3B8" }}>{user.email}</p>
                         </div>
                       </div>
-                      <a href="https://hire2onboard.com/" target="_blank" rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-medium"
-                        style={{ background: "#F0F7FF", color: "#0096B7", border: "1px solid #E2EEF9" }}
-                        onClick={() => setMobileMenuOpen(false)}>
-                        <LayoutDashboard className="w-4 h-4" />
-                        Go to Dashboard
-                      </a>
-                      <button
-                        className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-medium"
-                        style={{ background: "#F0F7FF", color: "#0096B7", border: "1px solid #E2EEF9" }}
-                        onClick={() => { setMobileMenuOpen(false); navigate("/tutorial"); }}>
-                        <BookOpen className="w-4 h-4" />
-                        Watch Tutorials
-                      </button>
+
+                      {/* Dashboard & Tutorials — only if active license */}
+                      {user.hasActiveLicense && (
+                        <>
+                          <a href="https://hrms-1-633l.onrender.com/" target="_blank" rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-medium"
+                            style={{ background: "#F0F7FF", color: "#0096B7", border: "1px solid #E2EEF9" }}
+                            onClick={() => setMobileMenuOpen(false)}>
+                            <LayoutDashboard className="w-4 h-4" />
+                            Go to Dashboard
+                          </a>
+                          <button
+                            className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-medium"
+                            style={{ background: "#F0F7FF", color: "#0096B7", border: "1px solid #E2EEF9" }}
+                            onClick={() => { setMobileMenuOpen(false); navigate("/tutorial"); }}>
+                            <BookOpen className="w-4 h-4" />
+                            Watch Tutorials
+                          </button>
+                        </>
+                      )}
+
                       <Button variant="outline" className="w-full rounded-full font-medium"
                         style={{ borderColor: "#FCA5A5", color: "#EF4444" }}
                         onClick={() => { setMobileMenuOpen(false); handleLogout(); }}>
@@ -379,7 +383,6 @@ export function Navbar({
                         onClick={() => { setMobileMenuOpen(false); onLoginClick?.(); }}>
                         Login
                       </Button>
-
                     </>
                   )}
                 </div>
