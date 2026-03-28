@@ -129,9 +129,9 @@ export function PaymentSuccess() {
               <button
                 className="w-full py-3 rounded-xl text-white font-bold text-sm transition-all hover:-translate-y-0.5 hover:opacity-90"
                 style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)", boxShadow: "0 4px 14px rgba(0,180,216,0.35)" }}
-                onClick={() => navigate("/tutorial")}
+                onClick={() => navigate("/")}
               >
-                Start Tutorial
+                Go to Home Page
                 <ArrowRight className="inline ml-2 h-4 w-4" />
               </button>
             </div>

@@ -6,7 +6,6 @@ import { Menu, X, Phone, LogOut, ChevronDown, LayoutDashboard, Crown, BookOpen }
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
-// ── helpers ───────────────────────────────────────────────────────────────────
 function getStoredUser(): { name: string; email: string; hasActiveLicense: boolean } | null {
   try {
     const raw = localStorage.getItem("user");
@@ -20,7 +19,6 @@ function getInitials(name: string) {
   return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 }
 
-// ── Phone Modal ───────────────────────────────────────────────────────────────
 function PhoneModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
   return (
@@ -59,7 +57,6 @@ function PhoneModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-// ── User Dropdown ─────────────────────────────────────────────────────────────
 function UserDropdown({
   user,
   onLogout,
@@ -82,7 +79,6 @@ function UserDropdown({
 
   return (
     <div ref={ref} className="relative">
-      {/* Avatar trigger button */}
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-150 focus:outline-none"
@@ -101,12 +97,9 @@ function UserDropdown({
           style={{ color: "#0096B7", transform: open ? "rotate(180deg)" : "rotate(0deg)" }} />
       </button>
 
-      {/* Dropdown */}
       {open && (
         <div className="absolute right-0 mt-2 w-64 rounded-2xl overflow-hidden z-50"
           style={{ background: "#fff", border: "1.5px solid #E2EEF9", boxShadow: "0 16px 48px rgba(13,34,68,0.14), 0 4px 16px rgba(0,180,216,0.08)" }}>
-
-          {/* Header */}
           <div className="px-4 py-4" style={{ background: "linear-gradient(135deg,#F0F7FF,#EBF5FF)", borderBottom: "1px solid #E2EEF9" }}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0"
@@ -119,21 +112,15 @@ function UserDropdown({
               </div>
             </div>
             <div className="mt-3">
-              {user.hasActiveLicense ? (
+              {user.hasActiveLicense && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
                   style={{ background: "rgba(5,150,105,0.10)", color: "#059669", border: "1px solid rgba(5,150,105,0.20)" }}>
                   <Crown className="w-3 h-3" /> Active License
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
-                  style={{ background: "rgba(0,180,216,0.08)", color: "#0096B7", border: "1px solid rgba(0,180,216,0.20)" }}>
-                  Free Plan
                 </span>
               )}
             </div>
           </div>
 
-          {/* Menu items — only show if active license */}
           {user.hasActiveLicense && (
             <div className="p-2">
               <a
@@ -162,7 +149,6 @@ function UserDropdown({
             </div>
           )}
 
-          {/* Logout */}
           <div className="p-2 border-t" style={{ borderColor: "#E2EEF9" }}>
             <button onClick={() => { setOpen(false); onLogout(); }}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left"
@@ -179,18 +165,12 @@ function UserDropdown({
   );
 }
 
-// ── Navbar ────────────────────────────────────────────────────────────────────
-export function Navbar({
-  onLoginClick,
-}: {
-  onLoginClick?: () => void;
-}) {
+export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [phoneModalOpen, setPhoneModalOpen] = useState(false);
   const [user, setUser] = useState<{ name: string; email: string; hasActiveLicense: boolean } | null>(null);
   const navigate = useNavigate();
 
-  // Sync user state from localStorage + listen for login/logout events
   useEffect(() => {
     setUser(getStoredUser());
     const handler = () => setUser(getStoredUser());
@@ -235,6 +215,20 @@ export function Navbar({
     }, 10);
   };
 
+  /* ── shared Login button style ── */
+  const loginBtnStyle: React.CSSProperties = {
+    background: "linear-gradient(135deg, #00B4D8, #0096B7)",
+    color: "#ffffff",
+    border: "none",
+    borderRadius: "9999px",
+    fontWeight: 700,
+    fontSize: "0.875rem",
+    padding: "0.45rem 1.25rem",
+    cursor: "pointer",
+    boxShadow: "0 4px 14px rgba(0,180,216,0.35)",
+    transition: "transform 0.15s, box-shadow 0.15s",
+  };
+
   return (
     <>
       <style>{INTER_FONT_STYLE}</style>
@@ -277,20 +271,24 @@ export function Navbar({
                 <span className="text-xs pl-5 flex items-center" style={{ color: "#94A3B8" }}>We work 24/7</span>
               </button>
 
-              {/* Logged-in: avatar dropdown | Logged-out: Login button */}
+              {/* Logged-in: avatar | Logged-out: Login button */}
               {user ? (
-                <>
-                  <UserDropdown user={user} onLogout={handleLogout} onTutorial={() => navigate("/tutorial")} />
-                </>
+                <UserDropdown user={user} onLogout={handleLogout} onTutorial={() => navigate("/tutorial")} />
               ) : (
-                <>
-                  <Button variant="ghost" className="font-medium" style={{ color: "#0D2244" }}
-                    onClick={onLoginClick}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#0096B7"; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#0D2244"; }}>
-                    Login
-                  </Button>
-                </>
+                <button
+                  onClick={onLoginClick}
+                  style={loginBtnStyle}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-1px)";
+                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 6px 20px rgba(0,180,216,0.50)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 14px rgba(0,180,216,0.35)";
+                  }}
+                >
+                  Login
+                </button>
               )}
             </div>
 
@@ -336,7 +334,6 @@ export function Navbar({
 
                   {user ? (
                     <>
-                      {/* Mobile user strip */}
                       <div className="flex items-center gap-3 px-4 py-3 rounded-xl"
                         style={{ background: "rgba(0,180,216,0.06)", border: "1px solid rgba(0,180,216,0.15)" }}>
                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
@@ -349,7 +346,6 @@ export function Navbar({
                         </div>
                       </div>
 
-                      {/* Dashboard & Tutorials — only if active license */}
                       {user.hasActiveLicense && (
                         <>
                           <a href="https://hrms-1-633l.onrender.com/" target="_blank" rel="noopener noreferrer"
@@ -377,13 +373,18 @@ export function Navbar({
                       </Button>
                     </>
                   ) : (
-                    <>
-                      <Button variant="outline" className="w-full rounded-full font-medium"
-                        style={{ borderColor: "#E2EEF9", color: "#0D2244" }}
-                        onClick={() => { setMobileMenuOpen(false); onLoginClick?.(); }}>
-                        Login
-                      </Button>
-                    </>
+                    /* ── Mobile Login button ── */
+                    <button
+                      className="w-full py-3 rounded-full text-sm font-bold text-white"
+                      style={{
+                        background: "linear-gradient(135deg, #00B4D8, #0096B7)",
+                        boxShadow: "0 4px 14px rgba(0,180,216,0.35)",
+                        border: "none",
+                      }}
+                      onClick={() => { setMobileMenuOpen(false); onLoginClick?.(); }}
+                    >
+                      Login
+                    </button>
                   )}
                 </div>
               </div>

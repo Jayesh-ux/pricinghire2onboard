@@ -188,7 +188,7 @@ function GSAPTypewriterLoader() {
           opacity: 0,
           fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
         }}>
-          Empowering sales teams worldwide
+          Empowering Businesses with Strength
         </p>
       </div>
 
@@ -218,7 +218,7 @@ export function Home() {
   useEffect(() => {
     if (!loading) return;
     sessionStorage.setItem("rm_loader_shown", "1");
-    const timer = setTimeout(() => setLoading(false), 3200);
+    const timer = setTimeout(() => setLoading(false), 4200);
     return () => clearTimeout(timer);
   }, []);
 
@@ -372,11 +372,7 @@ export function Home() {
 
                   {/* ── Left: copy ── */}
                   <div>
-                    <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest"
-                      style={{ background: "rgba(0,180,216,0.12)", border: "1px solid rgba(0,180,216,0.35)", color: "#0096B7" }}>
-                      <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                      Now in Early Access
-                    </div>
+                    
 
                     <h1 className="text-5xl lg:text-6xl font-extrabold mb-6 leading-tight tracking-tight" style={{ color: "#0D2244" }}>
                       Hire Smarter.<br />Faster.{" "}
@@ -400,41 +396,7 @@ export function Home() {
                       </Button>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      {[
-                        { val: "5", lbl: "Core Modules", icon: "⬡" },
-                        { val: "Free", lbl: "To Start", icon: "◈" },
-                        { val: "Early", lbl: "Access", icon: "◉" },
-                      ].map((s) => (
-                        <div
-                          key={s.lbl}
-                          className="flex flex-col px-5 py-4 rounded-2xl group cursor-default"
-                          style={{
-                            background: "linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(240,249,255,0.7) 100%)",
-                            border: "1px solid rgba(255,255,255,0.95)",
-                            boxShadow: "0 4px 16px rgba(99,179,237,0.12), 0 1px 4px rgba(0,0,0,0.05)",
-                            backdropFilter: "blur(12px)",
-                            transition: "all 0.25s ease",
-                          }}
-                          onMouseEnter={e => {
-                            e.currentTarget.style.transform = "translateY(-3px)";
-                            e.currentTarget.style.boxShadow = "0 10px 28px rgba(99,179,237,0.2), 0 2px 8px rgba(0,0,0,0.07)";
-                          }}
-                          onMouseLeave={e => {
-                            e.currentTarget.style.transform = "translateY(0)";
-                            e.currentTarget.style.boxShadow = "0 4px 16px rgba(99,179,237,0.12), 0 1px 4px rgba(0,0,0,0.05)";
-                          }}
-                        >
-                          <span className="text-[10px] mb-2" style={{ color: "#93C5FD" }}>{s.icon}</span>
-                          <p className="text-[22px] font-black leading-none" style={{ color: "#0D2244" }}>
-                            {s.val}
-                          </p>
-                          <p className="text-[11px] mt-1.5 font-medium tracking-wide" style={{ color: "#94A3B8" }}>
-                            {s.lbl}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
+                    
                   </div>
 
                   {/* ── Right: Dashboard UI ── */}
@@ -613,14 +575,7 @@ export function Home() {
                   ))}
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                  {[{val:"12+",lbl:"Powerful Features"},{val:"5",lbl:"Core Modules"},{val:"∞",lbl:"Scalable Plans"}].map((s) => (
-                    <div key={s.lbl} className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white" style={{ border: "1px solid #E2EEF9", boxShadow: "0 2px 8px rgba(0,150,183,0.07)" }}>
-                      <span className="text-2xl font-extrabold" style={{ color: "#00B4D8" }}>{s.val}</span>
-                      <span className="text-sm font-medium" style={{ color: "#475569" }}>{s.lbl}</span>
-                    </div>
-                  ))}
-                </div>
+                
               </div>
             </section>
 
@@ -701,17 +656,7 @@ export function Home() {
                   ))}
                 </div>
 
-                <div className="mt-10 md:mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
-                  {[
-                    { icon: <Clock      className="w-4 h-4" style={{color:"#00B4D8"}}/>, text: <><span>Average setup time: </span><strong style={{color:"#0096B7"}}>15 minutes</strong></> },
-                    { icon: <CheckCircle2 className="w-4 h-4" style={{color:"#00B4D8"}}/>, text: "Simple onboarding" },
-                    { icon: <Zap        className="w-4 h-4" style={{color:"#00B4D8"}}/>, text: "Free to start" },
-                  ].map((b, i) => (
-                    <span key={i} className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-sm font-semibold bg-white" style={{ border: "1.5px solid rgba(0,180,216,0.25)", color: "#374151", boxShadow: "0 4px 16px rgba(0,180,216,0.09)" }}>
-                      {b.icon}{b.text}
-                    </span>
-                  ))}
-                </div>
+                
               </div>
             </section>
 

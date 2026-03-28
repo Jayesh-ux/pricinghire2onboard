@@ -1,5 +1,5 @@
 import { useState } from "react";
-import logoImage from "./assets/Logo.png";
+import logoImage from "./assets/footer logo.png";
 import {
   Shield,
   FileText,
@@ -225,7 +225,7 @@ export function Footer() {
             <div className="lg:col-span-1">
               {/* Logo */}
               <div className="mb-5">
-                <img src={logoImage} alt="Logo" className="h-20 w-auto" />
+                <img src={logoImage} alt="Logo" className="h-16 w-auto "  />
               </div>
 
               <p className="text-sm leading-relaxed mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
@@ -286,7 +286,7 @@ export function Footer() {
                 {[
                   { icon: <Mail className="w-4 h-4 flex-shrink-0" />, label: "info@averlonworld.com", href: "mailto:info@averlonworld.com" },
                   { icon: <Phone className="w-4 h-4 flex-shrink-0" />, label: "+91 9892440788", href: "tel:+919892440788" },
-                  { icon: <MapPin className="w-4 h-4 flex-shrink-0" />, label: "Thane, Maharashtra\nIndia — 400604", href: null },
+                  { icon: <MapPin className="w-4 h-4 flex-shrink-0" />, label: " 5th Floor, Lodha Supremus - II, Phase - II, Unit No. A-533/A-507,Road No. 22, Wagle Industrial Estate, Thane West, Maharashtra,\nIndia — 400604", href: null },
                 ].map((item, i) => (
                   <li key={i}>
                     {item.href ? (
@@ -311,13 +311,7 @@ export function Footer() {
               </ul>
 
               {/* Early access badge */}
-              <div
-                className="mt-7 inline-flex items-center gap-2 px-3 py-2 rounded-xl"
-                style={{ background: "rgba(0,180,216,0.08)", border: "1px solid rgba(0,180,216,0.2)" }}
-              >
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#00B4D8" }} />
-                <span className="text-xs font-bold" style={{ color: "#00B4D8" }}>Now in Early Access</span>
-              </div>
+              
             </div>
           </div>
         </div>
@@ -325,12 +319,12 @@ export function Footer() {
         {/* ── Bottom Strip ── */}
         <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
           <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <p className="text-xs" style={{ color: "white" }}>
               © {new Date().getFullYear()} Recruitment Module. All rights reserved.
             </p>
-            <p className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>
+            <p className="text-xs" style={{ color: "white" }}>
               Powered by{" "}
-              <span className="font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>Averlon</span>
+              <span className="font-bold" style={{ color: "white" }}>Averlon</span>
             </p>
           </div>
         </div>

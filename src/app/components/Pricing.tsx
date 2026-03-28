@@ -104,6 +104,8 @@ const MODULE_HIGHLIGHTS = [
   { icon: FileText,        label: "Onboarding",  desc: "Per-candidate checklists"      },
   { icon: BarChart3,       label: "Reports",     desc: "Recruiter stats & Excel export"},
   { icon: Settings,        label: "Admin",       desc: "Roles, permissions & users"    },
+   { icon: Shield,          label: "Security",  desc: "Role-based access & audit logs" },
+  
 ];
 
 export function Pricing() {
