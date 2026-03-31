@@ -255,17 +255,40 @@ export function Home() {
   // Scroll to a section saved in sessionStorage by the Footer (e.g. when clicking
   // a Product link from the /tutorial page — Footer saves the id and redirects to /)
   useEffect(() => {
-    if (loading) return; // wait for loader to finish before scrolling
-    const sectionId = sessionStorage.getItem("scrollToSection");
-    if (!sectionId) return;
-    sessionStorage.removeItem("scrollToSection"); // clear so it doesn't re-trigger
+  if (loading) return;
+
+  const sectionId = sessionStorage.getItem("scrollToSection");
+  if (!sectionId) return;
+
+  const scrollToSection = () => {
     const el = document.getElementById(sectionId);
+
     if (el) {
       const nav = document.querySelector("nav");
       const offset = nav ? nav.getBoundingClientRect().height : 64;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset - 8, behavior: "smooth" });
+
+      window.scrollTo({
+        top: el.getBoundingClientRect().top + window.scrollY - offset - 8,
+        behavior: "smooth",
+      });
+
+      sessionStorage.removeItem("scrollToSection");
+      return true;
     }
-  }, [loading]);
+    return false;
+  };
+
+  let attempts = 0;
+
+  const interval = setInterval(() => {
+    const done = scrollToSection();
+    attempts++;
+
+    if (done || attempts > 15) {
+      clearInterval(interval);
+    }
+  }, 100);
+}, [loading]);
 
   const handleLoginSuccess = () => {
     // After login, redirect to checkout if pending
