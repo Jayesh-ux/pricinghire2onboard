@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-import logoImage from "./assets/Logo.png";
+import logoImage from "./assets/Logo_1.png";
 import login from "./assets/login.png";
 import forget_password from "./assets/forget_password.png";
 import candidate_jobs from "./assets/candidate_jobs.png";
@@ -59,7 +59,6 @@ import walkin_candidates_2 from "./assets/walkin_candidates_2.png";
 
 import TutorialVideo from './TutorialVideo';
 import {Footer} from "./Footer";
-
 
 const BRAND = {
   primary:   '#06B6D4',
@@ -527,16 +526,16 @@ const IndexSidebar = ({ activeGlobalIdx, onJump, isOpen, onToggle, footerOffset 
 
   return (
     <>
-      {isOpen && (
         <motion.div
           animate={{ x: isOpen ? 0 : -SIDEBAR_W }}
-          initial={false}
+          initial={{x: -SIDEBAR_W}}
           transition={{ type: 'spring', stiffness: 340, damping: 34 }}
           style={{
             position: 'fixed', left: 0, top: 0, bottom: footerOffset,
             width: `${SIDEBAR_W}px`, zIndex: 50,
             background: '#ffffff', borderRight: '1px solid #E8F4F8',
             boxShadow: '6px 0 32px rgba(6,182,212,0.07), 2px 0 8px rgba(0,0,0,0.04)',
+            transition: 'bottom 0.35s ease',
             display: 'flex', flexDirection: 'column', overflow: 'hidden',
           }}
         >
@@ -691,7 +690,6 @@ const IndexSidebar = ({ activeGlobalIdx, onJump, isOpen, onToggle, footerOffset 
             })}
           </div>
         </motion.div>
-      )}
     </>
   )
 }
@@ -1398,7 +1396,7 @@ export default function TutorialPage() {
       </motion.div>
 
       {/* ── CTA SECTION ── */}
-     <div style={{ padding: isMobile ? '2.5rem 1.25rem 3rem' : '1rem 1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #e8f4fd 0%, #f0f9ff 40%, #eef2ff 100%)', borderTop: '1px solid rgba(99,179,237,0.2)', position: 'relative', overflow: 'hidden', paddingLeft: (!isMobile && sidebarOpen) ? '272px' : '0', transition: 'padding-left 0.3s ease' }}>
+     <motion.div animate={{ paddingLeft: (!isMobile && sidebarOpen) ? 272 : 0 }} transition={{ type: 'spring', stiffness: 340, damping: 34 }} style={{ padding: isMobile ? '2.5rem 1.25rem 3rem' : '1rem 1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #e8f4fd 0%, #f0f9ff 40%, #eef2ff 100%)', borderTop: '1px solid rgba(99,179,237,0.2)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', bottom: '-80px', right: '-40px', width: '320px', height: '320px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 14px', background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(8px)', border: '1px solid rgba(99,179,237,0.35)', borderRadius: '999px', fontSize: '12px', fontWeight: 600, color: '#0369a1', marginBottom: '1.25rem', letterSpacing: '0.03em', boxShadow: '0 2px 8px rgba(99,179,237,0.15)' }}>
           <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 0 2px rgba(34,197,94,0.3)', display: 'inline-block' }} />
@@ -1412,7 +1410,7 @@ export default function TutorialPage() {
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
           <motion.button
-            onClick={() => window.location.href = 'https://hrms-1-633l.onrender.com'}
+            onClick={() => window.location.href = 'https://hrms-3nbj.onrender.com/'}
             whileHover={{ scale: 1.04, y: -2, boxShadow: '0 16px 40px rgba(15,23,42,0.35)' }}
             whileTap={{ scale: 0.97 }}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem', padding: isMobile ? '1rem 2rem' : '1.05rem 2.4rem', background: `linear-gradient(135deg, ${BRAND.dark} 0%, #1e3a5f 50%, ${BRAND.mid} 100%)`, color: 'white', borderRadius: '14px', border: 'none', fontSize: isMobile ? '15px' : '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 8px 28px rgba(15,23,42,0.28), 0 0 0 1px rgba(255,255,255,0.08) inset', fontFamily: '"Inter", sans-serif', position: 'relative', overflow: 'hidden', letterSpacing: '-0.01em' }}
@@ -1424,7 +1422,7 @@ export default function TutorialPage() {
             </motion.span>
           </motion.button>
         </motion.div>
-      </div>
+    </motion.div>
 
       {/* ── FLOATING SCROLL BUTTONS ── */}
       {!isMobile && (

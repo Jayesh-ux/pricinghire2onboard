@@ -45,7 +45,7 @@ function PhoneModal({ open, onClose }: { open: boolean; onClose: () => void }) {
           <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#00B4D8" }}>Contact Support</p>
           <h2 className="text-2xl font-extrabold mb-2" style={{ color: "#0D2244" }}>Call us for any queries</h2>
           <p className="text-sm mb-8" style={{ color: "#94A3B8" }}>Our support team is ready to help you.</p>
-          <a href="tel:+919892440788" className="block w-full rounded-2xl px-6 py-5 text-center transition-all duration-200"
+          <a className="block w-full rounded-2xl px-6 py-5 text-center transition-all duration-200"
             style={{ border: "1.5px solid #E2EEF9", background: "#F8FBFF" }}>
             <p className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: "#94A3B8" }}>Phone Number</p>
             <p className="text-2xl font-extrabold" style={{ color: "#0D2244" }}>+91 98924 40788</p>
@@ -168,20 +168,61 @@ function UserDropdown({
 export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [phoneModalOpen, setPhoneModalOpen] = useState(false);
-  const [user, setUser] = useState<{ name: string; email: string; hasActiveLicense: boolean } | null>(null);
+  const [user, setUser] = useState<{ name: string; email: string; hasActiveLicense: boolean } | null>(
+    // ✅ FIX 1: Read localStorage on first mount so page refreshes work correctly.
+    // Previously this was set to null and only populated after the event fired,
+    // which meant a refreshed page always showed "Login" even if the user was
+    // still logged in.
+    getStoredUser()
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
-    setUser(getStoredUser());
-    const handler = () => setUser(getStoredUser());
+    /*
+     * ✅ FIX 2: Read from CustomEvent.detail instead of re-calling getStoredUser().
+     *
+     * The old handler was:
+     *   const handler = () => setUser(getStoredUser());
+     *
+     * This caused the re-login bug because:
+     *   - LoginModal dispatches a CustomEvent with the full user payload in .detail
+     *   - But Navbar ignored .detail and called getStoredUser() again
+     *   - On re-login the timing between localStorage.setItem() and the event
+     *     firing could be slightly off, so getStoredUser() sometimes returned
+     *     the OLD (logged-out) value — null — and the dropdown never appeared
+     *
+     * Now we read directly from event.detail (which LoginModal already populated
+     * with the correct fresh data including hasActiveLicense), so there is zero
+     * chance of a stale read.
+     *
+     * Logout dispatches { detail: null } so setUser(null) clears the UI.
+     */
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) {
+        // Login — use the payload directly, no localStorage read needed
+        setUser(detail);
+      } else {
+        // Logout — clear user
+        setUser(null);
+      }
+    };
+
     window.addEventListener("userLoginStatusChanged", handler);
     return () => window.removeEventListener("userLoginStatusChanged", handler);
   }, []);
 
   const handleLogout = () => {
+    // ✅ FIX 3: Clear both localStorage keys on logout.
+    // Previously only "user" was removed, leaving "hasActiveLicense" behind
+    // which could cause stale reads on the next login.
+    // Note: we intentionally do NOT clear "licenseCache" — that key is what
+    // allows the plan to be remembered for the next login of the same email.
     localStorage.removeItem("user");
-    setUser(null);
-    window.dispatchEvent(new Event("userLoginStatusChanged"));
+    localStorage.removeItem("hasActiveLicense");
+
+    // Dispatch with detail: null so the handler above knows this is a logout
+    window.dispatchEvent(new CustomEvent("userLoginStatusChanged", { detail: null }));
   };
 
   const navLinks = [
@@ -215,7 +256,6 @@ export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
     }, 10);
   };
 
-  /* ── shared Login button style ── */
   const loginBtnStyle: React.CSSProperties = {
     background: "linear-gradient(135deg, #00B4D8, #0096B7)",
     color: "#ffffff",
@@ -259,7 +299,6 @@ export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
 
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center space-x-4">
-              {/* Phone */}
               <button onClick={() => setPhoneModalOpen(true)} className="text-right focus:outline-none">
                 <span className="flex items-center gap-1.5 text-sm font-bold leading-tight transition-colors duration-150"
                   style={{ color: "#0D2244" }}
@@ -271,7 +310,6 @@ export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
                 <span className="text-xs pl-5 flex items-center" style={{ color: "#94A3B8" }}>We work 24/7</span>
               </button>
 
-              {/* Logged-in: avatar | Logged-out: Login button */}
               {user ? (
                 <UserDropdown user={user} onLogout={handleLogout} onTutorial={() => navigate("/tutorial")} />
               ) : (
@@ -322,7 +360,6 @@ export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
                 ))}
 
                 <div className="pt-4 space-y-3 border-t" style={{ borderColor: "#E2EEF9" }}>
-                  {/* Phone */}
                   <div className="flex items-center justify-center gap-1.5 py-2">
                     <button onClick={() => { setMobileMenuOpen(false); setPhoneModalOpen(true); }}
                       className="flex items-center gap-1.5 text-sm font-bold focus:outline-none" style={{ color: "#0D2244" }}>
@@ -373,7 +410,6 @@ export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
                       </Button>
                     </>
                   ) : (
-                    /* ── Mobile Login button ── */
                     <button
                       className="w-full py-3 rounded-full text-sm font-bold text-white"
                       style={{
