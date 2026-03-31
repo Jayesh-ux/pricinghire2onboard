@@ -6,6 +6,8 @@ import { ContactSupport } from "./components/ContactSupport";
 import { CheckoutPage } from "./components/CheckoutPage";
 import { PaymentSuccess } from "./components/PaymentSuccess";
 import TutorialPage from "./components/Tutorial_Page";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   return (
@@ -25,6 +27,8 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/payment-success" element={<PaymentSuccess />} />
         <Route path="/tutorial" element={<TutorialPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
     </BrowserRouter>
   );
