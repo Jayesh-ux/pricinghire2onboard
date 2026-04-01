@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import logoImage from "./assets/footer logo.png";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
@@ -88,6 +89,8 @@ function Field({ label, icon, type = "text", value, onChange, placeholder, hasEr
 }
 
 export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, onNavigateToPricing }: LoginModalProps) {
+  const navigate = useNavigate();
+
   const [email, setEmail]               = useState("");
   const [password, setPassword]         = useState("");
   const [confirm, setConfirm]           = useState("");
@@ -162,7 +165,6 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
           setLoading(false); return;
         }
 
-        // ── FIXED: correct productId via getActiveLicense ──
         const hasActiveLicense = await getActiveLicense(loginRes.customer.email);
 
         persistUserAndNotify(
@@ -258,6 +260,9 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
           .rm-toggle-btn span { color: #00B4D8; }
           .rm-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: rm-spin 0.7s linear infinite; }
           @keyframes rm-spin { to { transform: rotate(360deg); } }
+          .rm-forgot-row { display: flex; justify-content: flex-end; margin-top: 4px; }
+          .rm-forgot-link { background: none; border: none; font-size: 11px; font-weight: 700; color: #00B4D8; cursor: pointer; padding: 0; transition: color 0.15s; letter-spacing: 0.01em; }
+          .rm-forgot-link:hover { color: #0096B7; text-decoration: underline; }
         `}</style>
 
         <VisuallyHidden.Root>
@@ -279,6 +284,7 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
             <p className={`rm-hint${hasError ? " err" : ""}`}>
               {hasError && errorMessage ? errorMessage : "Enter your credentials to continue"}
             </p>
+
             <form onSubmit={handleSubmit} autoComplete="off">
               <input type="text"     style={{ display: "none" }} autoComplete="username" readOnly />
               <input type="password" style={{ display: "none" }} autoComplete="current-password" readOnly />
@@ -293,6 +299,19 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
                 onChange={(v) => { setPassword(v); setHasError(false); setErrorMessage(""); }}
                 placeholder="••••••••" hasError={hasError} style={{ marginBottom: 0 }}
                 rightSlot={<EyeBtn show={showPw} onToggle={() => setShowPw((v) => !v)} />} />
+
+              {/* ── Forgot Password link — login mode only ── */}
+              {!isSignUp && (
+                <div className="rm-forgot-row">
+                  <button
+                    type="button"
+                    className="rm-forgot-link"
+                    onClick={() => { onOpenChange(false); navigate("/forgot-password"); }}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
 
               {isSignUp && <PasswordStrength password={password} />}
 
