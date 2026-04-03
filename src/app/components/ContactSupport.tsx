@@ -142,7 +142,7 @@ export function ContactSupport() {
       bgAccent:"rgba(5,150,105,0.08)",
       borderAc:"rgba(5,150,105,0.20)",
       details: [
-        { Icon: MapPin, text: "5th Floor, Lodha Supremus II, Unit No. A-533/A-507, Wagle Industrial Estate, Thane West, Maharashtra 400604" },
+        { Icon: MapPin, text: "5th Floor, Lodha Supremus II, Unit No. A-533/A-515, Wagle Industrial Estate, Thane West, Maharashtra 400604" },
       ],
     },
   ];

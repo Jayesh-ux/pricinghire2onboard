@@ -6,7 +6,7 @@ import { Label } from "./ui/label";
 import { Separator } from "./ui/separator";
 import {
   ArrowLeft, Building2, Mail, Phone, MapPin, CreditCard,
-  Users, ShieldCheck, Lock, BadgeCheck, CheckCircle2, Gift, ArrowUp,
+  Users, ShieldCheck, Lock, BadgeCheck, CheckCircle2, Gift, ArrowUp, ArrowDown,
 } from "lucide-react";
 import { purchaseLicense } from "../api/license";
 import { createOrder, verifyPayment } from "../api/payment";
@@ -53,11 +53,13 @@ export function CheckoutPage() {
   const [activating, setActivating]     = useState(false);
   const [numUsers, setNumUsers]         = useState<number>(0);
 
-  // ── Upgrade state ─────────────────────────────────────────────────────────
+  // ── Upgrade / guard state ──────────────────────────────────────────────────
   const [isUpgrade, setIsUpgrade]                 = useState(false);
   const [existingLicenseId, setExistingLicenseId] = useState<string>("");
   const [existingPlanName, setExistingPlanName]   = useState("Current");
   const [showUpgradeModal, setShowUpgradeModal]   = useState(false);
+  type ModalKind = "upgrade" | "same-plan" | "downgrade";
+  const [modalKind, setModalKind]                 = useState<ModalKind>("upgrade");
 
   const [formData, setFormData] = useState({
     companyName: "", email: "", phone: "",
@@ -85,9 +87,14 @@ export function CheckoutPage() {
     }
   }, [loggedInUser?.email]);
 
-  // ── Check for existing active license → set upgrade mode ─────────────────
+  // ── Check for existing active license → guard same-plan / downgrade / upgrade
   useEffect(() => {
     if (!loggedInUser?.email) return;
+
+    const PLAN_RANK: Record<string, number> = {
+      basic: 1, starter: 2, professional: 3, business: 4, enterprise: 5,
+    };
+
     const checkExisting = async () => {
       try {
         const res = await fetch(
@@ -96,18 +103,63 @@ export function CheckoutPage() {
         );
         if (!res.ok) return;
         const data = await res.json();
-        if (data.activeLicense && data.activeLicense.status === "active") {
-          // Grab the licenseId from whichever field the API returns
-          const licId = data.activeLicense._id
-            ?? data.activeLicense.licenseId
-            ?? data.activeLicense.id
-            ?? "";
-          const planName = data.activeLicense.licenseType?.name || "Current";
-          setExistingPlanName(planName);
-          setExistingLicenseId(licId);
-          setIsUpgrade(true);
-          setShowUpgradeModal(true);
+
+
+        if (!data.activeLicense || data.activeLicense.status !== "active") {
+          return;
         }
+
+        const lic = data.activeLicense;
+
+        // API returns licenseTypeId (populated object), not licenseType
+        const lt = lic.licenseTypeId;
+
+        const activeName  = (lt?.name ?? "").toLowerCase();
+        const activePrice = lt?.price?.amount ?? null;
+        const activeIsFree = activePrice !== null && activePrice === 0;
+
+        const licId = lic._id ?? lic.licenseId ?? lic.id ?? "";
+
+
+        setExistingPlanName(lt?.name ?? "Current");
+        setExistingLicenseId(licId);
+
+        // The plan the user is trying to buy — Pricing passes planName in navigate state
+        const selectedName = (location.state?.planName ?? "").toLowerCase();
+
+
+        if (!selectedName) {
+          return;
+        }
+        if (!activeName) {
+          return;
+        }
+
+        const activeRank   = PLAN_RANK[activeName]   ?? 0;
+        const selectedRank = PLAN_RANK[selectedName] ?? 0;
+
+
+        if (activeName === selectedName) {
+          setModalKind("same-plan");
+          setShowUpgradeModal(true);
+          return;
+        }
+
+        if (selectedRank > 0 && activeRank > 0 && selectedRank < activeRank) {
+          setModalKind("downgrade");
+          setShowUpgradeModal(true);
+          return;
+        }
+
+        // Free → paid: normal purchase, no popup
+        // Paid → higher paid: show upgrade confirmation
+        if (!activeIsFree && activeRank > 0 && selectedRank > activeRank) {
+          setIsUpgrade(true);
+          setModalKind("upgrade");
+          setShowUpgradeModal(true);
+          return;
+        }
+
       } catch (err) {
         console.error("License check failed:", err);
       }
@@ -321,44 +373,104 @@ export function CheckoutPage() {
   return (
     <div className="min-h-screen" style={{ background: "#F0F7FF" }}>
 
-      {/* ── Upgrade Confirmation Modal ── */}
+      {/* ── Plan Guard / Upgrade Modal ── */}
       {showUpgradeModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
           style={{ background: "rgba(13,34,68,0.55)", backdropFilter: "blur(6px)" }}
         >
           <div className="bg-white rounded-2xl p-8 max-w-sm mx-4 text-center shadow-2xl" style={{ border: "1px solid #E2EEF9" }}>
-            <div
-              className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-              style={{ background: "rgba(124,58,237,0.10)" }}
-            >
-              <ArrowUp className="w-8 h-8" style={{ color: "#7C3AED" }} />
-            </div>
-            <h3 className="text-xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
-              Upgrade Your Plan
-            </h3>
-            <p className="text-sm mb-1" style={{ color: "#475569" }}>
-              You currently have an active <strong>{existingPlanName}</strong> plan.
-            </p>
-            <p className="text-sm mb-6" style={{ color: "#475569" }}>
-              Proceeding will upgrade you to <strong>{lmsPlan.planName}</strong>. Your existing plan will be replaced immediately upon payment.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => navigate(-1)}
-                className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-50"
-                style={{ border: "1.5px solid #E2EEF9", color: "#475569" }}
-              >
-                Go Back
-              </button>
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
-                style={{ background: "linear-gradient(135deg,#7C3AED,#6D28D9)" }}
-              >
-                Continue Upgrade
-              </button>
-            </div>
+
+            {/* ── Same-plan ── */}
+            {modalKind === "same-plan" && (
+              <>
+                <div
+                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                  style={{ background: "rgba(0,180,216,0.10)" }}
+                >
+                  <BadgeCheck className="w-8 h-8" style={{ color: "#00B4D8" }} />
+                </div>
+                <h3 className="text-xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
+                  Already on this Plan
+                </h3>
+                <p className="text-sm mb-6" style={{ color: "#475569" }}>
+                  You already have an active <strong>{existingPlanName}</strong> plan. You cannot purchase the same plan again. Please go back and choose a higher-tier plan to upgrade.
+                </p>
+                <button
+                  onClick={() => navigate(-1)}
+                  className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
+                  style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)" }}
+                >
+                  Go Back to Plans
+                </button>
+              </>
+            )}
+
+            {/* ── Downgrade ── */}
+            {modalKind === "downgrade" && (
+              <>
+                <div
+                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                  style={{ background: "rgba(239,68,68,0.10)" }}
+                >
+                  <ArrowDown className="w-8 h-8" style={{ color: "#EF4444" }} />
+                </div>
+                <h3 className="text-xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
+                  Downgrade Not Allowed
+                </h3>
+                <p className="text-sm mb-2" style={{ color: "#475569" }}>
+                  You currently have an active <strong>{existingPlanName}</strong> plan.
+                </p>
+                <p className="text-sm mb-6" style={{ color: "#475569" }}>
+                  Switching to a lower-tier plan is not permitted while your plan is active. Please go back and choose a higher-tier plan to upgrade.
+                </p>
+                <button
+                  onClick={() => navigate(-1)}
+                  className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
+                  style={{ background: "linear-gradient(135deg,#EF4444,#DC2626)" }}
+                >
+                  Go Back to Plans
+                </button>
+              </>
+            )}
+
+            {/* ── Upgrade ── */}
+            {modalKind === "upgrade" && (
+              <>
+                <div
+                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                  style={{ background: "rgba(124,58,237,0.10)" }}
+                >
+                  <ArrowUp className="w-8 h-8" style={{ color: "#7C3AED" }} />
+                </div>
+                <h3 className="text-xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
+                  Upgrade Your Plan
+                </h3>
+                <p className="text-sm mb-1" style={{ color: "#475569" }}>
+                  You currently have an active <strong>{existingPlanName}</strong> plan.
+                </p>
+                <p className="text-sm mb-6" style={{ color: "#475569" }}>
+                  Proceeding will upgrade you to <strong>{lmsPlan?.planName}</strong>. Your existing plan will be replaced immediately upon payment.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => navigate(-1)}
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-50"
+                    style={{ border: "1.5px solid #E2EEF9", color: "#475569" }}
+                  >
+                    Go Back
+                  </button>
+                  <button
+                    onClick={() => setShowUpgradeModal(false)}
+                    className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
+                    style={{ background: "linear-gradient(135deg,#7C3AED,#6D28D9)" }}
+                  >
+                    Continue Upgrade
+                  </button>
+                </div>
+              </>
+            )}
+
           </div>
         </div>
       )}

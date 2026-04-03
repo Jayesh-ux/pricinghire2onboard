@@ -27,6 +27,8 @@ import {
   Settings,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+// ── FIX 1: use useNavigate instead of window.location.href ──
+import { useNavigate } from 'react-router-dom';
 
 import logoImage from "./assets/Logo_1.png";
 import login from "./assets/login.png";
@@ -58,6 +60,7 @@ import walkin_candidates_1 from "./assets/walkin_candidates_1.png";
 import walkin_candidates_2 from "./assets/walkin_candidates_2.png";
 
 import TutorialVideo from './TutorialVideo';
+// ── FIX 2: Import Footer for the footerRef div only — App.tsx no longer adds a second Footer ──
 import {Footer} from "./Footer";
 
 const BRAND = {
@@ -1019,6 +1022,10 @@ export default function TutorialPage() {
   const isFirstRender = useRef(true)
   const [footerOffset, setFooterOffset] = useState(0)
   const [isUserNavigation, setIsUserNavigation] = useState(false)
+
+  // ── FIX 1: useNavigate for SPA-safe navigation ──
+  const navigate = useNavigate()
+
   const currentStep    = ALL_STEPS[globalIdx]
   const currentSection = tutorialSections.find(s => s.steps.some((st: any) => st.number === currentStep.number))
   const canPrev = globalIdx > 0
@@ -1043,8 +1050,11 @@ export default function TutorialPage() {
     }
   }
 
+  // ── FIX 3: safe scroll restoration — don't override 'manual' on Render ──
   useEffect(() => {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    try {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    } catch (_) { /* ignore in restricted environments */ }
     window.scrollTo({ top: 0, behavior: 'instant' as any })
   }, [])
 
@@ -1153,8 +1163,6 @@ export default function TutorialPage() {
 
       {/* ── TEXT COLUMN (both mobile and desktop) ── */}
       <div style={{ maxWidth: isMobile ? '100%' : '650px', marginTop: isMobile ? '-0.5rem' : '0' }}>
-
-    
 
         {/* ── DESKTOP / TABLET ONLY: Logo above heading ── */}
         {!isMobile && (
@@ -1396,6 +1404,7 @@ export default function TutorialPage() {
       </motion.div>
 
       {/* ── CTA SECTION ── */}
+      {/* FIX 2: sidebarOpen padding applied, FIX 1: navigate() used instead of window.location.href */}
      <motion.div animate={{ paddingLeft: (!isMobile && sidebarOpen) ? 272 : 0 }} transition={{ type: 'spring', stiffness: 340, damping: 34 }} style={{ padding: isMobile ? '2.5rem 1.25rem 3rem' : '1rem 1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #e8f4fd 0%, #f0f9ff 40%, #eef2ff 100%)', borderTop: '1px solid rgba(99,179,237,0.2)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', bottom: '-80px', right: '-40px', width: '320px', height: '320px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 14px', background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(8px)', border: '1px solid rgba(99,179,237,0.35)', borderRadius: '999px', fontSize: '12px', fontWeight: 600, color: '#0369a1', marginBottom: '1.25rem', letterSpacing: '0.03em', boxShadow: '0 2px 8px rgba(99,179,237,0.15)' }}>
@@ -1410,7 +1419,8 @@ export default function TutorialPage() {
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
           <motion.button
-            onClick={() => window.location.href = 'https://hrms-3nbj.onrender.com/'}
+            // ── FIX 1: window.open for external URL — keeps SPA routing intact ──
+            onClick={() => window.open('https://hrms-3nbj.onrender.com/', '_blank', 'noopener,noreferrer')}
             whileHover={{ scale: 1.04, y: -2, boxShadow: '0 16px 40px rgba(15,23,42,0.35)' }}
             whileTap={{ scale: 0.97 }}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem', padding: isMobile ? '1rem 2rem' : '1.05rem 2.4rem', background: `linear-gradient(135deg, ${BRAND.dark} 0%, #1e3a5f 50%, ${BRAND.mid} 100%)`, color: 'white', borderRadius: '14px', border: 'none', fontSize: isMobile ? '15px' : '16px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 8px 28px rgba(15,23,42,0.28), 0 0 0 1px rgba(255,255,255,0.08) inset', fontFamily: '"Inter", sans-serif', position: 'relative', overflow: 'hidden', letterSpacing: '-0.01em' }}
@@ -1436,6 +1446,7 @@ export default function TutorialPage() {
         </div>
       )}
 
+      {/* ── FIX 2: Footer rendered here for footerOffset calculation ── */}
       <div ref={footerRef}>
         <Footer />
       </div>

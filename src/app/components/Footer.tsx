@@ -286,7 +286,7 @@ export function Footer() {
                 {[
                   { icon: <Mail className="w-4 h-4 flex-shrink-0" />, label: "info@averlonworld.com", href: "mailto:info@averlonworld.com" },
                   { icon: <Phone className="w-4 h-4 flex-shrink-0" />, label: "+91 9892440788", href: "tel:+919892440788" },
-                  { icon: <MapPin className="w-4 h-4 flex-shrink-0" />, label: " 5th Floor, Lodha Supremus - II, Phase - II, Unit No. A-533/A-507,Road No. 22, Wagle Industrial Estate, Thane West, Maharashtra,\nIndia — 400604", href: null },
+                  { icon: <MapPin className="w-4 h-4 flex-shrink-0" />, label: " 5th Floor, Lodha Supremus - II, Phase - II, Unit No. A-533/A-515,Road No. 22, Wagle Industrial Estate, Thane West, Maharashtra,\nIndia — 400604", href: null },
                 ].map((item, i) => (
                   <li key={i}>
                     {item.href ? (

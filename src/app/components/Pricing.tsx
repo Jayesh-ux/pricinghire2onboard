@@ -12,7 +12,9 @@ import {
   Zap,
   Building2,
   ArrowRight,
+  ArrowDown,
   Phone,
+  BadgeCheck,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -108,11 +110,25 @@ const MODULE_HIGHLIGHTS = [
   
 ];
 
+const PRODUCT_ID       = "69b7e431a01880ebe871e5d0";
+const EXTERNAL_API_KEY = "my-secret-key-123";
+const LMS_BASE         = "https://lisence-system.onrender.com";
+
+type PricingModalKind = "same-plan" | "downgrade" | null;
+
 export function Pricing() {
   // Track login state reactively — avoids the "shows login again after login" bug
   const [currentUser, setCurrentUser] = useState(getStoredUser);
   const [plans, setPlans] = useState<StaticPlan[]>([]);
   const [plansLoading, setPlansLoading] = useState(true);
+
+  // Active license check
+  const [activePlanName, setActivePlanName]     = useState<string | null>(null);
+  const [activePlanChecked, setActivePlanChecked] = useState(false);
+
+  // Modal state for same-plan / downgrade guards
+  const [pricingModal, setPricingModal]         = useState<PricingModalKind>(null);
+  const [modalPlanName, setModalPlanName]       = useState("");
 
   useEffect(() => {
     const sync = () => setCurrentUser(getStoredUser());
@@ -125,6 +141,28 @@ export function Pricing() {
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  // ── Fetch active license for current user ─────────────────────────────────
+  useEffect(() => {
+    const user = getStoredUser();
+    if (!user?.email) { setActivePlanChecked(true); return; }
+    const check = async () => {
+      try {
+        const res = await fetch(
+          `${LMS_BASE}/api/external/actve-license/${user.email}?productId=${PRODUCT_ID}`,
+          { headers: { "x-api-key": EXTERNAL_API_KEY } }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data.activeLicense?.status === "active") {
+            setActivePlanName((data.activeLicense.licenseType?.name ?? "").toLowerCase());
+          }
+        }
+      } catch { /* non-fatal */ }
+      finally { setActivePlanChecked(true); }
+    };
+    check();
+  }, [currentUser?.email]);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -188,6 +226,29 @@ export function Pricing() {
     // Read localStorage at click-time so we always have the freshest auth state
     const user = getStoredUser();
 
+    if (user && activePlanName) {
+      const selectedKey  = plan.name.toLowerCase();
+      const selectedRank = PLAN_ORDER[selectedKey]    ?? 0;
+      const activeRank   = PLAN_ORDER[activePlanName] ?? 0;
+
+      // Only guard when both ranks are resolvable
+      if (selectedRank > 0 && activeRank > 0) {
+        if (selectedKey === activePlanName) {
+          // Trying to buy the exact same plan they already have
+          setModalPlanName(plan.name);
+          setPricingModal("same-plan");
+          return;
+        }
+        if (selectedRank < activeRank) {
+          // Trying to go to a lower tier
+          setModalPlanName(plan.name);
+          setPricingModal("downgrade");
+          return;
+        }
+        // selectedRank > activeRank → upgrade, fall through to checkout normally
+      }
+    }
+
     if (user) {
       navigate("/checkout", {
         state: {
@@ -217,10 +278,81 @@ export function Pricing() {
   const getCtaLabel = (plan: StaticPlan) => {
     if (plan.isEnterprise) return "Contact Sales";
     if (plan.isFree) return "Start Free Trial";
+    if (currentUser && activePlanName) {
+      const selectedKey  = plan.name.toLowerCase();
+      const selectedRank = PLAN_ORDER[selectedKey] ?? 99;
+      const activeRank   = PLAN_ORDER[activePlanName] ?? 99;
+      if (selectedKey === activePlanName) return "Current Plan";
+      if (selectedRank > activeRank)      return "Upgrade";
+    }
     return currentUser ? "Buy Now" : "Get Started";
   };
 
   return (
+    <>
+      {/* ── Same-plan modal ── */}
+      {pricingModal === "same-plan" && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: "rgba(13,34,68,0.55)", backdropFilter: "blur(6px)" }}
+        >
+          <div className="bg-white rounded-2xl p-8 max-w-sm mx-4 text-center shadow-2xl" style={{ border: "1px solid #E2EEF9" }}>
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              style={{ background: "rgba(0,180,216,0.10)" }}
+            >
+              <BadgeCheck className="w-8 h-8" style={{ color: "#00B4D8" }} />
+            </div>
+            <h3 className="text-xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
+              Already on this Plan
+            </h3>
+            <p className="text-sm mb-6" style={{ color: "#475569" }}>
+              You already have an active <strong>{modalPlanName}</strong> plan. You cannot purchase the same plan again. Please choose a higher-tier plan to upgrade.
+            </p>
+            <button
+              onClick={() => setPricingModal(null)}
+              className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
+              style={{ background: "linear-gradient(135deg,#00B4D8,#0096B7)" }}
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Downgrade modal ── */}
+      {pricingModal === "downgrade" && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: "rgba(13,34,68,0.55)", backdropFilter: "blur(6px)" }}
+        >
+          <div className="bg-white rounded-2xl p-8 max-w-sm mx-4 text-center shadow-2xl" style={{ border: "1px solid #E2EEF9" }}>
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              style={{ background: "rgba(239,68,68,0.10)" }}
+            >
+              <ArrowDown className="w-8 h-8" style={{ color: "#EF4444" }} />
+            </div>
+            <h3 className="text-xl font-extrabold mb-2" style={{ color: "#0D2244" }}>
+              Downgrade Not Allowed
+            </h3>
+            <p className="text-sm mb-2" style={{ color: "#475569" }}>
+              You currently have an active <strong style={{ textTransform: "capitalize" }}>{activePlanName}</strong> plan.
+            </p>
+            <p className="text-sm mb-6" style={{ color: "#475569" }}>
+              Switching to <strong>{modalPlanName}</strong> would be a downgrade, which is not permitted while your plan is active. Please choose a higher-tier plan to upgrade.
+            </p>
+            <button
+              onClick={() => setPricingModal(null)}
+              className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
+              style={{ background: "linear-gradient(135deg,#EF4444,#DC2626)" }}
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+
     <section
       id="pricing"
       className="relative py-16 lg:py-24 overflow-hidden"
@@ -424,5 +556,6 @@ export function Pricing() {
         .overflow-y-auto::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
       `}</style>
     </section>
+    </>
   );
 }
