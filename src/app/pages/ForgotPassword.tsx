@@ -3,13 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Mail } from "lucide-react";
 import { toast } from "react-toastify";
-import emailjs from "@emailjs/browser";
-import { checkCustomerExists } from "../api/customerSync";
-
-const EMAILJS_SERVICE_ID  = "hrms_resetpassword";
-const EMAILJS_PUBLIC_KEY  = "UZVtQ1An4qXsX6qeK";
-const TEMPLATE_FORGOT_PW  = "template_id7ofmu";
-emailjs.init(EMAILJS_PUBLIC_KEY);
+const MAIL_BASE_URL = "https://email-middleware-qyrt.onrender.com";
+const MAIL_API_KEY  = "averlon-mail-2026!";
 
 // Always navigates to home and opens login modal — works after deploy too
 const goToLogin = (navigate: ReturnType<typeof useNavigate>) => {
@@ -37,50 +32,104 @@ export default function ForgotPassword() {
     if (!canSubmit || loading) return;
     setLoading(true);
     try {
-      // 1. Verify account exists in LMS
-      let exists = false;
-      try {
-        exists = await checkCustomerExists(email.trim());
-      } catch (checkErr: any) {
-        console.error("checkCustomerExists failed:", checkErr);
-        // If the LMS check itself throws (network/API error), skip it and proceed to send email
-        exists = true;
-      }
-
-      if (!exists) {
-        toast.error("No account found with this email.");
-        setLoading(false);
-        return;
-      }
-
-      // 2. Generate token + reset URL
+      // 1. Generate token + reset URL
       const token     = createResetToken(email.trim());
       const resetLink = `${window.location.origin}/reset-password?token=${token}`;
 
-      // 3. Send email via EmailJS — template must include {{reset_link}}
-      const result = await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        TEMPLATE_FORGOT_PW,
-        {
-          to_email:      email.trim(),
-          to_name:       email.trim(),
-          email:         email.trim(),
-          reset_link:    resetLink,
-          support_email: "info@averlonworld.com",
-          support_phone: "+91 9892440788",
+      // 2. Send email via direct fetch to mail middleware
+      await fetch(`${MAIL_BASE_URL}/forgot-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": MAIL_API_KEY,
         },
-        EMAILJS_PUBLIC_KEY
-      );
+        body: JSON.stringify({
+          to:      email.trim(),
+          subject: "Reset Your Password — Hire2Onboard",
+          html: `
+          <div style="background:#f0f4f8;padding:32px 16px;font-family:'Inter','Segoe UI',sans-serif;">
+          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+          <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(0,100,200,0.10);">
 
-      console.log("EmailJS result:", result);
+            <!-- HEADER -->
+            <div style="background:linear-gradient(135deg,#0D2244 0%,#1E3A5F 40%,#00B4D8 100%);padding:40px 36px 32px;text-align:center;position:relative;overflow:hidden;">
+              <div style="position:absolute;inset:0;opacity:0.08;background-image:linear-gradient(rgba(255,255,255,0.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px);background-size:30px 30px;pointer-events:none;"></div>
+              <div style="width:58px;height:58px;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);border-radius:16px;margin:0 auto 16px;display:table-cell;vertical-align:middle;text-align:center;">
+                <svg width="26" height="26" fill="none" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" fill="none" stroke="white" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="white"/></svg>
+              </div>
+              <h1 style="margin:0;font-size:22px;font-weight:800;color:white;letter-spacing:-0.4px;font-family:'Inter',sans-serif;">Password reset request</h1>
+              <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.65);font-family:'Inter',sans-serif;">We received a request to reset your Hire2Onboard password</p>
+            </div>
+
+            <!-- BODY -->
+            <div style="padding:32px 36px;">
+              <p style="font-size:15px;color:#0D2244;font-weight:700;margin:0 0 6px;font-family:'Inter',sans-serif;">Hi there!</p>
+              <p style="font-size:13px;color:#5A6C7D;line-height:1.65;margin:0 0 28px;font-family:'Inter',sans-serif;">Someone requested a password reset for your <strong style="color:#0D2244;font-family:'Inter',sans-serif;">Hire2Onboard</strong> account. If this was you, click the button below to set a new password. This link expires in <strong style="color:#00B4D8;font-family:'Inter',sans-serif;">1 hour</strong>.</p>
+
+              <!-- CTA BUTTON -->
+              <div style="text-align:center;margin:0 0 28px;">
+                <a href="${resetLink}" style="display:inline-block;background:linear-gradient(90deg,#00B4D8,#0096B7);color:white;font-size:14px;font-weight:700;text-decoration:none;padding:13px 36px;border-radius:12px;font-family:'Inter',sans-serif;letter-spacing:0.01em;">Reset my password →</a>
+              </div>
+
+              <!-- STEPS TIMELINE -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+                <tr>
+                  <td width="33%" align="center">
+                    <div style="width:32px;height:32px;border-radius:50%;background:#E0F9FF;margin:0 auto 7px;text-align:center;line-height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="#00B4D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div style="font-size:10px;color:#00B4D8;font-weight:700;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.04em;">Email sent</div>
+                  </td>
+                  <td width="33%" align="center">
+                    <div style="width:32px;height:32px;border-radius:50%;background:#F0FDF4;margin:0 auto 7px;text-align:center;line-height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </div>
+                    <div style="font-size:10px;color:#16A34A;font-weight:700;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.04em;">Click link</div>
+                  </td>
+                  <td width="33%" align="center">
+                    <div style="width:32px;height:32px;border-radius:50%;background:#FEF3C7;margin:0 auto 7px;text-align:center;line-height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div style="font-size:10px;color:#D97706;font-weight:700;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.04em;">New password</div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- SECURITY NOTE -->
+              <div style="background:#F0FDFF;border:1.5px solid #BAF0FC;border-radius:12px;padding:16px 20px;margin:0 0 20px;">
+                <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#00B4D8;text-transform:uppercase;letter-spacing:0.06em;font-family:'Inter',sans-serif;">Security note</p>
+                <p style="margin:0;font-size:12px;color:#5A6C7D;line-height:1.6;font-family:'Inter',sans-serif;">If you <strong style="color:#0D2244;font-family:'Inter',sans-serif;">did not</strong> request a password reset, please ignore this email — your account is safe. No changes have been made.</p>
+              </div>
+
+              <!-- CONTACT CTA -->
+              <div style="background:linear-gradient(135deg,#0D2244,#1E3A5F);border-radius:12px;padding:18px 22px;text-align:center;">
+                <p style="margin:0 0 4px;font-size:12px;color:rgba(255,255,255,0.6);font-family:'Inter',sans-serif;">Need urgent help?</p>
+                <p style="margin:0;font-family:'Inter',sans-serif;">
+                  <a href="mailto:info@averlonworld.com" style="color:#67E8F9;font-weight:700;text-decoration:none;font-family:'Inter',sans-serif;font-size:13px;">info@averlonworld.com</a>
+                  <span style="color:rgba(255,255,255,0.3);margin:0 8px;font-family:'Inter',sans-serif;">|</span>
+                  <span style="color:rgba(255,255,255,0.75);font-weight:600;font-family:'Inter',sans-serif;font-size:13px;">+91 9892440788</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div style="text-align:center;padding:16px 36px 24px;background:#F8FAFC;border-top:1px solid #E0F7FF;">
+              <p style="margin:0 0 4px;font-size:11px;color:#94A3B8;font-family:'Inter',sans-serif;">Warm regards,<br/><strong style="color:#64748B;font-family:'Inter',sans-serif;">Hire2Onboard Support Team, Averlon</strong></p>
+              <p style="margin:6px 0 0;font-size:10px;color:#CBD5E1;font-family:'Inter',sans-serif;">© ${new Date().getFullYear()} Averlon. All rights reserved.</p>
+            </div>
+
+          </div>
+          </div>
+        `,
+        }),
+      });
+
       setSent(true);
     } catch (err: any) {
-      console.error("ForgotPassword error — full details:", err);
-      console.error("Error status:", err?.status);
-      console.error("Error text:", err?.text);
+      console.error("ForgotPassword error:", err);
       toast.error(
-        err?.text
-          ? `EmailJS error: ${err.text}`
+        err?.message
+          ? `Error: ${err.message}`
           : "Could not send reset email. Please contact info@averlonworld.com"
       );
     } finally {

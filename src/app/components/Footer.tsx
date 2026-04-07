@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ FIX: added useNavigate
 import logoImage from "./assets/footer logo.png";
 import {
   Shield,
@@ -181,29 +182,37 @@ const legalLinks: { key: Exclude<ModalKey, null>; label: string; icon: React.Rea
 ];
 
 const productLinks = [
-  { label: "Features",    id: "features" },
+  { label: "Features",     id: "features" },
   { label: "How it Works", id: "how" },
-  { label: "Why Us",      id: "why" },
-  { label: "Pricing",     id: "pricing" },
-  { label: "FAQ",         id: "faq" },
+  { label: "Why Us",       id: "why" },
+  { label: "Pricing",      id: "pricing" },
+  { label: "FAQ",          id: "faq" },
 ];
 
 const socialLinks = [
-  { icon: <Linkedin className="w-4 h-4" />, href: "#", label: "LinkedIn" },
-  { icon: <Twitter  className="w-4 h-4" />, href: "#", label: "Twitter"  },
+  { icon: <Linkedin  className="w-4 h-4" />, href: "#", label: "LinkedIn"  },
+  { icon: <Twitter   className="w-4 h-4" />, href: "#", label: "Twitter"   },
   { icon: <Instagram className="w-4 h-4" />, href: "#", label: "Instagram" },
-  { icon: <Github   className="w-4 h-4" />, href: "#", label: "GitHub"   },
+  { icon: <Github    className="w-4 h-4" />, href: "#", label: "GitHub"    },
 ];
 
 export function Footer() {
   const [activeModal, setActiveModal] = useState<ModalKey>(null);
   const modal = activeModal ? modalData[activeModal] : null;
+  const navigate = useNavigate(); // ✅ FIX: replaces window.location.href
 
   const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const offsetPosition = element.getBoundingClientRect().top + window.pageYOffset - 80;
-      window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+    if (window.location.pathname === "/" || window.location.pathname === "/home") {
+      // Already on Home — just scroll directly
+      const element = document.getElementById(id);
+      if (element) {
+        const offsetPosition = element.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+      }
+    } else {
+      // ✅ FIX: SPA navigation with state — no full reload, no sessionStorage needed.
+      // Home.tsx already reads location.state?.scrollTo and scrolls after the loader.
+      navigate("/", { state: { scrollTo: id } });
     }
   };
 
@@ -215,7 +224,6 @@ export function Footer() {
           borderTop: "1px solid rgba(0,180,216,0.12)",
         }}
       >
-        
 
         {/* ── Main Footer Grid ── */}
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16">
@@ -223,18 +231,12 @@ export function Footer() {
 
             {/* Col 1 — Brand */}
             <div className="lg:col-span-1">
-              {/* Logo */}
               <div className="mb-5">
-                <img src={logoImage} alt="Logo" className="h-16 w-auto "  />
+                <img src={logoImage} alt="Logo" className="h-16 w-auto" />
               </div>
-
               <p className="text-sm leading-relaxed mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
                 All-in-one recruitment management — from job post to Day 1, built for modern hiring teams.
               </p>
-
-              
-
-              
             </div>
 
             {/* Col 2 — Product */}
@@ -309,10 +311,8 @@ export function Footer() {
                   </li>
                 ))}
               </ul>
-
-              {/* Early access badge */}
-              
             </div>
+
           </div>
         </div>
 

@@ -4,15 +4,9 @@ import {
   Headphones, Building2, Send,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import emailjs from "@emailjs/browser";
-import { createCustomerSupport } from "../api/customerSupport";
 import { toast } from "react-toastify";
-
-const EMAILJS_SERVICE_ID  = "hrms_service";
-const EMAILJS_PUBLIC_KEY  = "887359rmxItxy9BbG";
-const TEMPLATE_TO_USER    = "template_3cjaqkm";
-const TEMPLATE_TO_COMPANY = "template_30yenfp";
-emailjs.init(EMAILJS_PUBLIC_KEY);
+const MAIL_BASE_URL = "https://email-middleware-qyrt.onrender.com";
+const MAIL_API_KEY  = "averlon-mail-2026!";
 
 export function ContactSupport() {
   const navigate = useNavigate();
@@ -28,84 +22,159 @@ export function ContactSupport() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const mapInquiryType = (type: string) => {
-    const map: Record<string, string> = {
-      technical: "TECHNICAL_SUPPORT",
-      sales:     "SALES_INQUIRY",
-      billing:   "BILLING_QUESTION",
-      demo:      "DEMO_REQUEST",
-      feature:   "FEATURE_REQUEST",
-      bug:       "BUG_REPORT",
-      enterprise:"ENTERPRISE_CUSTOM_PLAN",
-    };
-    return map[type] || "OTHER";
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     let emailOk = true;
-    let apiOk   = true;
 
-    // ── EmailJS: try both templates, don't let failure block the API call ──
+    // ── Send emails directly to mail middleware ──
     try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        TEMPLATE_TO_USER,
-        {
-          name:    formData.fullName,
-          email:   formData.email,
-          message: formData.message,
+      // Confirmation to user
+      await fetch(`${MAIL_BASE_URL}/send-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": MAIL_API_KEY,
         },
-        EMAILJS_PUBLIC_KEY
-      );
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        TEMPLATE_TO_COMPANY,
-        {
-          name:    formData.fullName,
-          email:   formData.email,
-          title:   formData.subject,
-          message: formData.message,
+        body: JSON.stringify({
+          to:      formData.email,
+          subject: "We received your message — Hire2Onboard Support",
+          html: `
+          <div style="background:#f0f4f8;padding:32px 16px;font-family:'Inter','Segoe UI',sans-serif;">
+          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+          <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(0,100,200,0.10);">
+
+            <!-- HEADER -->
+            <div style="background:linear-gradient(135deg,#0D2244 0%,#1E3A5F 40%,#00B4D8 100%);padding:40px 36px 32px;text-align:center;position:relative;overflow:hidden;">
+              <div style="position:absolute;inset:0;opacity:0.08;background-image:linear-gradient(rgba(255,255,255,0.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px);background-size:30px 30px;pointer-events:none;"></div>
+              <div style="width:58px;height:58px;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);border-radius:16px;margin:0 auto 16px;display:table-cell;vertical-align:middle;text-align:center;">
+                <svg width="26" height="26" fill="none" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="white" stroke-width="2"/><polyline points="22,6 12,13 2,6" stroke="white" stroke-width="2"/></svg>
+              </div>
+              <h1 style="margin:0;font-size:22px;font-weight:800;color:white;letter-spacing:-0.4px;font-family:'Inter',sans-serif;">We've got your message!</h1>
+              <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.65);font-family:'Inter',sans-serif;">Thank you for contacting Hire2Onboard support</p>
+            </div>
+
+            <!-- BODY -->
+            <div style="padding:32px 36px;">
+              <p style="font-size:15px;color:#0D2244;font-weight:700;margin:0 0 6px;font-family:'Inter',sans-serif;">Hi ${formData.fullName}!</p>
+              <p style="font-size:13px;color:#5A6C7D;line-height:1.65;margin:0 0 20px;font-family:'Inter',sans-serif;">We've received your message and our <strong style="color:#0D2244;">Hire2Onboard</strong> support team will get back to you within <strong style="color:#00B4D8;">24 hours</strong>.</p>
+
+              <!-- MESSAGE PREVIEW -->
+              <div style="background:#F0FDFF;border:1.5px solid #BAF0FC;border-radius:12px;padding:16px 20px;margin:0 0 24px;">
+                <p style="margin:0 0 8px;font-size:11px;font-weight:700;color:#00B4D8;text-transform:uppercase;letter-spacing:0.06em;font-family:'Inter',sans-serif;">Your message</p>
+                <p style="margin:0;font-size:13px;color:#334155;line-height:1.65;font-family:'Inter',sans-serif;">${formData.message}</p>
+              </div>
+
+              <!-- STEPS -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+                <tr>
+                  <td width="33%" align="center">
+                    <div style="width:32px;height:32px;border-radius:50%;background:#E0F9FF;margin:0 auto 7px;text-align:center;line-height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="#00B4D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div style="font-size:10px;color:#00B4D8;font-weight:700;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.04em;">Received</div>
+                  </td>
+                  <td width="33%" align="center">
+                    <div style="width:32px;height:32px;border-radius:50%;background:#F0FDF4;margin:0 auto 7px;text-align:center;line-height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    </div>
+                    <div style="font-size:10px;color:#16A34A;font-weight:700;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.04em;">In review</div>
+                  </td>
+                  <td width="33%" align="center">
+                    <div style="width:32px;height:32px;border-radius:50%;background:#FEF3C7;margin:0 auto 7px;text-align:center;line-height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div style="font-size:10px;color:#D97706;font-weight:700;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.04em;">We reply</div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- CONTACT CTA -->
+              <div style="background:linear-gradient(135deg,#0D2244,#1E3A5F);border-radius:12px;padding:18px 22px;text-align:center;">
+                <p style="margin:0 0 4px;font-size:12px;color:rgba(255,255,255,0.6);font-family:'Inter',sans-serif;">Need urgent help?</p>
+                <p style="margin:0;font-family:'Inter',sans-serif;">
+                  <a href="mailto:info@averlonworld.com" style="color:#67E8F9;font-weight:700;text-decoration:none;font-family:'Inter',sans-serif;font-size:13px;">info@averlonworld.com</a>
+                  <span style="color:rgba(255,255,255,0.3);margin:0 8px;font-family:'Inter',sans-serif;">|</span>
+                  <span style="color:rgba(255,255,255,0.75);font-weight:600;font-family:'Inter',sans-serif;font-size:13px;">+91 9892440788</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div style="text-align:center;padding:16px 36px 24px;background:#F8FAFC;border-top:1px solid #E0F7FF;">
+              <p style="margin:0 0 4px;font-size:11px;color:#94A3B8;font-family:'Inter',sans-serif;">Warm regards,<br/><strong style="color:#64748B;font-family:'Inter',sans-serif;">Hire2Onboard Support Team, Averlon</strong></p>
+              <p style="margin:6px 0 0;font-size:10px;color:#CBD5E1;font-family:'Inter',sans-serif;">© ${new Date().getFullYear()} Averlon. All rights reserved.</p>
+            </div>
+
+          </div>
+          </div>
+        `,
+        }),
+      });
+
+      // Notification to company
+      await fetch(`${MAIL_BASE_URL}/send-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": MAIL_API_KEY,
         },
-        EMAILJS_PUBLIC_KEY
-      );
+        body: JSON.stringify({
+          to:      "info@averlonworld.com",
+          subject: `[Support] ${formData.subject} — ${formData.fullName}`,
+          html: `
+          <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(0,100,200,0.10);">
+
+            <!-- HEADER -->
+            <div style="background:linear-gradient(135deg,#0D2244 0%,#1E3A5F 40%,#00B4D8 100%);padding:36px 36px 28px;text-align:center;position:relative;overflow:hidden;">
+              <div style="position:absolute;inset:0;opacity:0.08;background-image:linear-gradient(rgba(255,255,255,0.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px);background-size:30px 30px;pointer-events:none;"></div>
+              <div style="display:inline-block;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);border-radius:12px;padding:10px 18px;margin-bottom:14px;">
+                <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.9);text-transform:uppercase;letter-spacing:0.08em;font-family:'Inter',sans-serif;">🔔 New Support Request</span>
+              </div>
+              <h1 style="margin:0;font-size:20px;font-weight:800;color:white;letter-spacing:-0.4px;font-family:'Inter',sans-serif;">${formData.subject}</h1>
+              <p style="margin:8px 0 0;font-size:12px;color:rgba(255,255,255,0.60);font-family:'Inter',sans-serif;">Hire2Onboard — ${formData.inquiryType || 'General Inquiry'}</p>
+            </div>
+
+            <!-- CONTACT DETAILS -->
+            <div style="padding:28px 36px 0;">
+              <p style="margin:0 0 16px;font-size:11px;font-weight:700;color:#00B4D8;text-transform:uppercase;letter-spacing:0.06em;font-family:'Inter',sans-serif;">Contact Details</p>
+              <table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;margin:0 0 24px;">
+                <tr><td style="padding:7px 0;color:#94A3B8;width:110px;font-family:'Inter',sans-serif;font-size:12px;">Full Name</td><td style="padding:7px 0;font-weight:700;color:#0D2244;font-family:'Inter',sans-serif;">${formData.fullName}</td></tr>
+                <tr style="border-top:1px solid #F1F5F9;"><td style="padding:7px 0;color:#94A3B8;font-family:'Inter',sans-serif;font-size:12px;">Email</td><td style="padding:7px 0;font-family:'Inter',sans-serif;"><a href="mailto:${formData.email}" style="color:#00B4D8;font-weight:600;text-decoration:none;">${formData.email}</a></td></tr>
+                <tr style="border-top:1px solid #F1F5F9;"><td style="padding:7px 0;color:#94A3B8;font-family:'Inter',sans-serif;font-size:12px;">Phone</td><td style="padding:7px 0;color:#334155;font-family:'Inter',sans-serif;">${formData.phone || '—'}</td></tr>
+                <tr style="border-top:1px solid #F1F5F9;"><td style="padding:7px 0;color:#94A3B8;font-family:'Inter',sans-serif;font-size:12px;">Company</td><td style="padding:7px 0;color:#334155;font-family:'Inter',sans-serif;">${formData.company || '—'}</td></tr>
+                <tr style="border-top:1px solid #F1F5F9;"><td style="padding:7px 0;color:#94A3B8;font-family:'Inter',sans-serif;font-size:12px;">Inquiry Type</td><td style="padding:7px 0;font-family:'Inter',sans-serif;"><span style="display:inline-block;background:#E0F9FF;color:#00B4D8;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;">${formData.inquiryType || 'Other'}</span></td></tr>
+              </table>
+
+              <!-- MESSAGE -->
+              <p style="margin:0 0 10px;font-size:11px;font-weight:700;color:#00B4D8;text-transform:uppercase;letter-spacing:0.06em;font-family:'Inter',sans-serif;">Message</p>
+              <div style="background:#F8FAFC;border:1.5px solid #E0F7FF;border-left:4px solid #00B4D8;border-radius:0 12px 12px 0;padding:16px 20px;margin:0 0 28px;">
+                <p style="margin:0;font-size:13px;color:#334155;line-height:1.7;font-family:'Inter',sans-serif;">${formData.message}</p>
+              </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div style="text-align:center;padding:16px 36px 24px;background:#F8FAFC;border-top:1px solid #E0F7FF;">
+              <p style="margin:0;font-size:10px;color:#CBD5E1;font-family:'Inter',sans-serif;">Hire2Onboard Internal Notification · © ${new Date().getFullYear()} Averlon</p>
+            </div>
+
+          </div>
+          </div>
+        `,
+        }),
+      });
     } catch (emailErr) {
       emailOk = false;
-      console.error("EmailJS failed:", emailErr);
-    }
-
-    // ── API: try independently ──
-    try {
-      await createCustomerSupport({
-        fullName:    formData.fullName,
-        email:       formData.email,
-        phoneNumber: formData.phone,
-        companyName: formData.company,
-        inquiryType: mapInquiryType(formData.inquiryType),
-        subject:     formData.subject,
-        message:     formData.message,
-        source:      "HRMS",
-      });
-    } catch (apiErr: any) {
-      apiOk = false;
-      console.error("createCustomerSupport failed:", apiErr);
-      console.error("API error response:", apiErr?.response?.data);
+      console.error("Mail send failed:", emailErr);
     }
 
     setLoading(false);
 
-    if (apiOk) {
-      // API saved — success regardless of email
+    if (emailOk) {
       toast.success("Message sent! We'll get back to you within 24 hours. 🎉");
       setFormData({ fullName: "", email: "", phone: "", company: "", inquiryType: "", subject: "", message: "" });
-    } else if (emailOk) {
-      // Email went through but API failed — still acknowledge
-      toast.success("Message received via email! We'll get back to you within 24 hours.");
-      setFormData({ fullName: "", email: "", phone: "", company: "", inquiryType: "", subject: "", message: "" });
     } else {
-      // Both failed
       toast.error("Failed to send message. Please try again or call us directly.");
     }
   };

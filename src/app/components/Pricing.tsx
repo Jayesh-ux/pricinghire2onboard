@@ -112,7 +112,7 @@ const MODULE_HIGHLIGHTS = [
 
 const PRODUCT_ID       = "69b7e431a01880ebe871e5d0";
 const EXTERNAL_API_KEY = "my-secret-key-123";
-const LMS_BASE         = "https://lisence-system.onrender.com";
+const LMS_BASE         = "https://license-system-v6ht.onrender.com";
 
 type PricingModalKind = "same-plan" | "downgrade" | null;
 
@@ -168,7 +168,7 @@ export function Pricing() {
     const fetchPlans = async () => {
       try {
         const res = await fetch(
-          "https://lisence-system.onrender.com/api/license/public/licenses-by-product/69b7e431a01880ebe871e5d0",
+          "https://license-system-v6ht.onrender.com/api/license/public/licenses-by-product/69b7e431a01880ebe871e5d0",
         );
         const data = await res.json();
         if (!data?.licenses) throw new Error("Invalid response");

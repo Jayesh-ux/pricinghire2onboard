@@ -22,7 +22,7 @@ const cycleLabels: Record<BillingCycle, string> = { monthly: "Mo", quarterly: "Q
 // ── Constants ─────────────────────────────────────────────────────────────────
 const PRODUCT_ID       = "69b7e431a01880ebe871e5d0"; // HRMS
 const EXTERNAL_API_KEY = "my-secret-key-123";
-const LMS_BASE         = "https://lisence-system.onrender.com";
+const LMS_BASE         = "https://license-system-v6ht.onrender.com";
 
 // ── Sync hashed password to LMS after any activation / upgrade ────────────────
 async function syncPasswordToLms(email: string, hashedPassword: string) {
