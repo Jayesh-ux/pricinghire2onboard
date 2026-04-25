@@ -124,7 +124,8 @@ function UserDropdown({
           {user.hasActiveLicense && (
             <div className="p-2">
               <a
-                href="https://hrms-1-633l.onrender.com"
+                // Change this to production URL when deploying: https://hrms-1-633l.onrender.com
+                href={window.location.hostname === "localhost" ? "http://localhost:3000" : "https://hrms-1-633l.onrender.com"}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
@@ -376,7 +377,7 @@ export function Navbar({ onLoginClick }: { onLoginClick?: () => void }) {
 
                       {user.hasActiveLicense && (
                         <>
-                          <a href="https://hrms-1-633l.onrender.com/" target="_blank" rel="noopener noreferrer"
+                          <a href={window.location.hostname === "localhost" ? "http://localhost:3000" : "https://hrms-1-633l.onrender.com"} target="_blank" rel="noopener noreferrer"
                             className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-medium"
                             style={{ background: "#F0F7FF", color: "#0096B7", border: "1px solid #E2EEF9" }}
                             onClick={() => setMobileMenuOpen(false)}>

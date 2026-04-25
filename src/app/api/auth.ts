@@ -1,44 +1,60 @@
 import axios from "axios";
 import API from "./AxiosInstance";
+import { syncCustomer } from "./customerSync";
+
+// HRMS API instance - separate from LMS
+// Use local backend for development, production backend for deployment
+const HRMS_BASE_URL = window.location.hostname === "localhost" 
+  ? "http://localhost:8000" 
+  : "https://hrms-backend-1.onrender.com"; // Update this to your production backend URL
+
+const HRMS_API = axios.create({
+  baseURL: HRMS_BASE_URL,
+  headers: {
+    "Content-Type": "application/json"
+  }
+});
 
 // Get logged-in user details
 export const fetchUser = async () => {
   const token = localStorage.getItem("token");
 
-  const res = await API.get(`/api/auth/me`, {
+  const res = await HRMS_API.get(`/api/auth/me`, {
     headers: { Authorization: `Bearer ${token}` }
   });
 
-  return res.data.data;
+  return res.data;
 };
 
-// Login user
+// Login user - uses HRMS backend
 export const loginUser = async (email: string, password: string) => {
-  const res = await API.post(`/api/auth/login`, {
+  console.log("🔐 Login hitting:", HRMS_API.defaults.baseURL);
+  
+  const res = await HRMS_API.post(`/api/auth/login`, {
     email,
     password
   });
 
   // Store token and user data
-  if (res.data.token) {
-    localStorage.setItem("token", res.data.token);
+  if (res.data.access_token) {
+    localStorage.setItem("token", res.data.access_token);
     localStorage.setItem("userData", JSON.stringify(res.data.user));
   }
 
   return res.data;
 };
 
-// Register user
+// Register user - uses LMS customer-sync endpoint
 export const registerUser = async (name: string, email: string, password: string, orgName?: string) => {
-  const res = await API.post(`/api/auth/register`, {
+  const res = await syncCustomer({
     name,
     email,
     password,
-    orgName
+    source: "HRMS"
   });
 
-  // Store token and user data
-  if (res.data.token) {
+  // Store token if returned
+  if (res.data?.token) {
     localStorage.setItem("token", res.data.token);
     localStorage.setItem("userData", JSON.stringify(res.data.user));
   }

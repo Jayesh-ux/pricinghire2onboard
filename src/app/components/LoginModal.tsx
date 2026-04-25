@@ -12,6 +12,12 @@ import {
   getActiveLicense,
   syncPasswordToLMS,
 } from "../api/customerSync";
+import axios from "axios";
+
+const HRMS_API = axios.create({
+  baseURL: "http://localhost:8000",
+  headers: { "Content-Type": "application/json" }
+});
 
 interface LoginModalProps {
   open: boolean;
@@ -88,6 +94,14 @@ function Field({ label, icon, type = "text", value, onChange, placeholder, hasEr
   );
 }
 
+const FREE_EMAIL_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "mail.com", "icloud.com", "aol.com", "protonmail.com", "yandex.com"];
+
+function isFreeEmail(email: string): boolean {
+  if (!email || !email.includes("@")) return false;
+  const domain = email.split("@")[1]?.toLowerCase();
+  return FREE_EMAIL_DOMAINS.includes(domain);
+}
+
 export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, onNavigateToPricing }: LoginModalProps) {
   const navigate = useNavigate();
 
@@ -95,12 +109,15 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
   const [password, setPassword]         = useState("");
   const [confirm, setConfirm]           = useState("");
   const [name, setName]                 = useState("");
+  const [company, setCompany]           = useState("");
   const [isSignUp, setIsSignUp]         = useState(false);
   const [loading, setLoading]           = useState(false);
   const [hasError, setHasError]         = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showPw, setShowPw]             = useState(false);
   const [showConfirm, setShowConfirm]   = useState(false);
+
+  const showCompanyField = isSignUp && isFreeEmail(email);
 
   useEffect(() => {
     if (open) {
@@ -145,6 +162,38 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
 
       /* ══════════ SIGN IN ══════════ */
       if (!isSignUp) {
+        // Use HRMS backend for business emails (not free email providers)
+        // Free email users go through LMS flow instead
+        if (!isFreeEmail(email)) {
+          try {
+            const hrmsRes = await HRMS_API.post("/api/auth/login", { email, password });
+            if (hrmsRes.data.access_token) {
+              localStorage.setItem("token", hrmsRes.data.access_token);
+              const userWithLicense = {
+                ...hrmsRes.data.user,
+                hasActiveLicense: true
+              };
+              localStorage.setItem("user", JSON.stringify(userWithLicense));
+              localStorage.setItem("hasActiveLicense", "true");
+              sessionStorage.setItem("currentUser", JSON.stringify(userWithLicense));
+              window.dispatchEvent(new Event("userLoginStatusChanged"));
+              onAdminLogin("admin", hrmsRes.data.user.name || "Admin");
+              onOpenChange(false);
+              onLoginSuccess?.();
+              setLoading(false);
+              return;
+            }
+          } catch (hrmsError: any) {
+            console.error("HRMS Login error:", hrmsError);
+            toast.error("Invalid credentials");
+            setHasError(true);
+            setErrorMessage("Invalid credentials");
+            setLoading(false);
+            return;
+          }
+        }
+
+        // Normal customer login via LMS
         const exists = await checkCustomerExists(email);
         if (!exists) {
           toast.error("Account not found. Please create an account.");
@@ -192,6 +241,7 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
       if (!name)          { toast.error("Name is required"); setLoading(false); return; }
       if (!passwordValid) { toast.error("Password does not meet requirements"); setLoading(false); return; }
       if (!passwordsMatch){ toast.error("Passwords do not match"); setLoading(false); return; }
+      if (isFreeEmail(email) && !company.trim()) { toast.error("Company name is required for free email domains"); setLoading(false); return; }
 
       const exists = await checkCustomerExists(email);
       if (exists) {
@@ -199,6 +249,26 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
         setIsSignUp(false); setLoading(false); return;
       }
 
+      // Create user in HRMS backend first (this handles company requirement)
+      try {
+        const derivedCompany = isFreeEmail(email) ? company.trim() : null;
+        await HRMS_API.post("/api/auth/signup", {
+          email,
+          password,
+          name,
+          company: derivedCompany,
+          role: "Recruiter"
+        });
+      } catch (hrmsError: any) {
+        console.error("HRMS signup error:", hrmsError);
+        if (hrmsError.response?.status === 400 && hrmsError.response.data?.detail?.includes("Company name required")) {
+          toast.error("Company name is required for free email domains");
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Sync to LMS (customer creation)
       await syncCustomer({ name, email, source: "RecruitmentModule", password });
 
       // Sync hashed password to LMS so user can log in via LMS portal too
@@ -219,7 +289,7 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
 
   const resetAndToggle = (signUp: boolean) => {
     setIsSignUp(signUp); setHasError(false); setErrorMessage("");
-    setPassword(""); setConfirm(""); setName(""); setShowPw(false); setShowConfirm(false);
+    setPassword(""); setConfirm(""); setName(""); setCompany(""); setShowPw(false); setShowConfirm(false);
   };
 
   const EyeBtn = ({ show, onToggle }: { show: boolean; onToggle: () => void }) => (
@@ -294,6 +364,12 @@ export function LoginModal({ open, onOpenChange, onAdminLogin, onLoginSuccess, o
               <Field label="Email Address" icon={<Mail size={13} />} type="email" value={email}
                 onChange={(v) => { setEmail(v); setHasError(false); setErrorMessage(""); }}
                 placeholder="you@company.com" hasError={hasError} />
+
+              {showCompanyField && (
+                <Field label="Company Name" icon={<ShieldCheck size={13} />} value={company}
+                  onChange={(v) => { setCompany(v); setHasError(false); setErrorMessage(""); }}
+                  placeholder="Your company name" hasError={hasError} />
+              )}
 
               <Field label="Password" icon={<Lock size={13} />} type={showPw ? "text" : "password"} value={password}
                 onChange={(v) => { setPassword(v); setHasError(false); setErrorMessage(""); }}
